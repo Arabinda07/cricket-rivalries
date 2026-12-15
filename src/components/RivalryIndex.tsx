@@ -18,14 +18,23 @@ import {
   LEAGUES_META,
   LEAGUE_BY_CODE,
   RIVALRIES,
+  type EraMode,
   type LeagueCode,
   type RivalryRecord,
 } from "@/src/data/franchiseData";
 
-export type CategoryFilter = "all" | "multi-league" | "single-league" | "exact";
+export type CategoryFilter =
+  | "all"
+  | "multi-league"
+  | "single-league"
+  | "exact"
+  | "ipl-lifers"
+  | "globetrotters";
+
 export type SortOption = "volume" | "leagues" | "exact-first";
 
 interface RivalryIndexProps {
+  era: EraMode;
   category: CategoryFilter;
   onCategoryChange: (value: CategoryFilter) => void;
   leagueFilter: LeagueCode | "ALL";
@@ -35,9 +44,8 @@ interface RivalryIndexProps {
   onSelectRivalry: (rivalry: RivalryRecord) => void;
 }
 
-const MAX_DOCUMENTED_BALLS = 137;
-
 export function RivalryIndex({
+  era,
   category,
   onCategoryChange,
   leagueFilter,
@@ -46,11 +54,35 @@ export function RivalryIndex({
   onSortByChange,
   onSelectRivalry,
 }: RivalryIndexProps) {
+  const eraRivalries = useMemo(() => {
+    if (era === "2021-2026") {
+      return RIVALRIES.filter((r) => r.eraScope === "both");
+    }
+    return RIVALRIES;
+  }, [era]);
+
+  const availableLeagues = useMemo(() => {
+    if (era === "2021-2026") {
+      return LEAGUES_META.filter((l) => !l.isHistoricalOrSecondary);
+    }
+    return LEAGUES_META;
+  }, [era]);
+
+  const maxBallsInEra = era === "2008-2026" ? 206 : 140;
+
   const filteredRivalries = useMemo(() => {
-    const base = RIVALRIES.filter((r) => {
+    const base = eraRivalries.filter((r) => {
       if (category === "multi-league" && r.leaguesCount < 2) return false;
       if (category === "single-league" && r.leaguesCount !== 1) return false;
       if (category === "exact" && r.tier !== "exact-2021-2026") return false;
+      if (category === "ipl-lifers" && r.archetype !== "ipl-lifer") return false;
+      if (
+        category === "globetrotters" &&
+        r.archetype !== "early-globetrotter" &&
+        r.archetype !== "syndicate-nomad"
+      ) {
+        return false;
+      }
       if (
         leagueFilter !== "ALL" &&
         !r.leagues.some((seg) => seg.league === leagueFilter)
@@ -69,22 +101,44 @@ export function RivalryIndex({
       if (sortBy === "exact-first") {
         const tierOrder = {
           "exact-2021-2026": 0,
-          "franchise-unpartitioned": 1,
-          "ipl-anchor": 2,
+          "historical-verified": 1,
+          "franchise-unpartitioned": 2,
+          "ipl-anchor": 3,
         };
         if (tierOrder[a.tier] !== tierOrder[b.tier]) {
           return tierOrder[a.tier] - tierOrder[b.tier];
         }
-        const aVal = a.exact2021To2026Balls ?? a.documentedBalls;
-        const bVal = b.exact2021To2026Balls ?? b.documentedBalls;
+        const aVal =
+          era === "2021-2026"
+            ? (a.exact2021To2026Balls ?? a.documentedBalls)
+            : a.documentedBalls;
+        const bVal =
+          era === "2021-2026"
+            ? (b.exact2021To2026Balls ?? b.documentedBalls)
+            : b.documentedBalls;
         return bVal - aVal;
       }
-      // Default: documented franchise volume
+      // Default: documented franchise volume (unverifiedBallVolume sits cleanly at bottom of volume sort)
       return b.documentedBalls - a.documentedBalls;
     });
 
     return sorted;
-  }, [category, leagueFilter, sortBy]);
+  }, [eraRivalries, category, leagueFilter, sortBy, era]);
+
+  const counts = useMemo(() => {
+    return {
+      all: eraRivalries.length,
+      iplLifers: eraRivalries.filter((r) => r.archetype === "ipl-lifer").length,
+      globetrotters: eraRivalries.filter(
+        (r) =>
+          r.archetype === "early-globetrotter" ||
+          r.archetype === "syndicate-nomad"
+      ).length,
+      multi: eraRivalries.filter((r) => r.leaguesCount >= 2).length,
+      single: eraRivalries.filter((r) => r.leaguesCount === 1).length,
+      exact: eraRivalries.filter((r) => r.tier === "exact-2021-2026").length,
+    };
+  }, [eraRivalries]);
 
   const resetFilters = () => {
     onCategoryChange("all");
@@ -93,14 +147,18 @@ export function RivalryIndex({
   };
 
   return (
-    <section id="rivalries" className="py-12 border-b border-[var(--border)]">
+    <section id="rivalries" className="pt-6 pb-10 border-b border-[var(--border)]">
       <div className="flex flex-col gap-5 pb-6">
         <div className="max-w-2xl">
           <h2 className="broadsheet-heading text-[var(--foreground)]">
-            Every audited franchise rivalry at a glance
+            {era === "2008-2026"
+              ? "Every audited franchise rivalry since 2008"
+              : "Every audited 2021-2026 franchise rivalry at a glance"}
           </h2>
           <p className="broadsheet-body text-[var(--muted-foreground)] mt-2">
-            All 18 high-volume franchise pairs documented through December 2026. Solid ribbons indicate verified 2021-2026 counts; hatched ribbons signal pre-2021 spans or omitted MLC deliveries so data limits stay transparent.
+            {era === "2008-2026"
+              ? `All ${eraRivalries.length} verified franchise rivalries spanning 13 global leagues from IPL 2008 and CLT20 2009 through December 2026. Hatched ribbons mark unsplit multi-league spans or non-Cricsheet archives.`
+              : "All 18 high-volume franchise pairs documented for the 2021-2026 window. Solid ribbons indicate verified 2021-2026 counts; hatched ribbons signal pre-2021 spans or omitted MLC deliveries."}
           </p>
         </div>
 
@@ -111,10 +169,36 @@ export function RivalryIndex({
             onValueChange={(v) => onCategoryChange(v as CategoryFilter)}
           >
             <TabsList aria-label="Filter rivalries by structure">
-              <TabsTrigger value="all">All 18</TabsTrigger>
-              <TabsTrigger value="multi-league">Multi-league (10)</TabsTrigger>
-              <TabsTrigger value="single-league">Single-league (8)</TabsTrigger>
-              <TabsTrigger value="exact">Exact 2021-26 (3)</TabsTrigger>
+              {era === "2008-2026" ? (
+                <>
+                  <TabsTrigger value="all">All {counts.all}</TabsTrigger>
+                  <TabsTrigger value="ipl-lifers">
+                    IPL lifers ({counts.iplLifers})
+                  </TabsTrigger>
+                  <TabsTrigger value="globetrotters">
+                    Globetrotters ({counts.globetrotters})
+                  </TabsTrigger>
+                  <TabsTrigger value="multi-league">
+                    Multi-league ({counts.multi})
+                  </TabsTrigger>
+                  <TabsTrigger value="single-league">
+                    Single-league ({counts.single})
+                  </TabsTrigger>
+                </>
+              ) : (
+                <>
+                  <TabsTrigger value="all">All {counts.all}</TabsTrigger>
+                  <TabsTrigger value="multi-league">
+                    Multi-league ({counts.multi})
+                  </TabsTrigger>
+                  <TabsTrigger value="single-league">
+                    Single-league ({counts.single})
+                  </TabsTrigger>
+                  <TabsTrigger value="exact">
+                    Exact 2021-26 ({counts.exact})
+                  </TabsTrigger>
+                </>
+              )}
             </TabsList>
           </Tabs>
 
@@ -126,14 +210,20 @@ export function RivalryIndex({
               }
             >
               <SelectTrigger
-                className="w-[175px]"
+                className="w-[185px]"
                 aria-label="Filter by franchise league"
               >
-                <SelectValue placeholder="All 10 leagues" />
+                <SelectValue
+                  placeholder={
+                    era === "2008-2026" ? "All 13 leagues" : "All 10 leagues"
+                  }
+                />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL">All 10 leagues</SelectItem>
-                {LEAGUES_META.map((lg) => (
+                <SelectItem value="ALL">
+                  {era === "2008-2026" ? "All 13 leagues" : "All 10 leagues"}
+                </SelectItem>
+                {availableLeagues.map((lg) => (
                   <SelectItem key={lg.code} value={lg.code}>
                     {lg.code} ({lg.region})
                   </SelectItem>
@@ -145,13 +235,17 @@ export function RivalryIndex({
               value={sortBy}
               onValueChange={(v) => onSortByChange(v as SortOption)}
             >
-              <SelectTrigger className="w-[195px]" aria-label="Sort rivalries">
+              <SelectTrigger className="w-[205px]" aria-label="Sort rivalries">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="volume">Sort: Documented volume</SelectItem>
                 <SelectItem value="leagues">Sort: Most leagues crossed</SelectItem>
-                <SelectItem value="exact-first">Sort: Exact 2021-26 first</SelectItem>
+                <SelectItem value="exact-first">
+                  {era === "2008-2026"
+                    ? "Sort: Exact 2021-26 first"
+                    : "Sort: Verified 2021-26 first"}
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -160,13 +254,16 @@ export function RivalryIndex({
         {/* Concise legend + result counter */}
         <div className="flex flex-wrap items-center justify-between gap-3 broadsheet-sm text-[var(--muted-foreground)]">
           <span className="tabular-nums">
-            Showing {filteredRivalries.length} of {RIVALRIES.length} audited matchups
+            Showing {filteredRivalries.length} of {eraRivalries.length} audited
+            matchups
             {leagueFilter !== "ALL" ? ` in ${leagueFilter}` : ""}
           </span>
           <div className="flex flex-wrap items-center gap-5">
             <span className="inline-flex items-center gap-2">
               <span className="inline-block w-5 h-2.5 rounded-xs bg-[#0F6A43]" />
-              Verified 2021-26
+              {era === "2008-2026"
+                ? "Verified single-league or 2021-26 count"
+                : "Verified 2021-26"}
             </span>
             <span className="inline-flex items-center gap-2">
               <span
@@ -176,21 +273,23 @@ export function RivalryIndex({
                     "repeating-linear-gradient(-45deg, rgba(255,255,255,0.42) 0, rgba(255,255,255,0.42) 3px, transparent 3px, transparent 6px)",
                 }}
               />
-              Includes pre-2021 or unsplit span
+              {era === "2008-2026"
+                ? "Unsplit multi-league, pre-2021 cut, or non-Cricsheet"
+                : "Includes pre-2021 or unsplit span"}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Empty state if a league (e.g. LPL or The Hundred) has no pairs in top-18 audit */}
+      {/* Empty state */}
       {filteredRivalries.length === 0 ? (
         <div className="border border-[var(--border)] bg-[var(--card)] p-8 text-center">
           <p className="broadsheet-body font-semibold text-[var(--foreground)]">
-            No top-18 audited rivalries match this exact filter
+            No headline audited rivalries match this exact filter
           </p>
           <p className="broadsheet-sm text-[var(--muted-foreground)] mt-1.5 max-w-md mx-auto">
             {leagueFilter !== "ALL"
-              ? `${LEAGUE_BY_CODE[leagueFilter].name} is included in the 10-league Cricsheet audit (${LEAGUE_BY_CODE[leagueFilter].coveragePct.toFixed(0)}% coverage), though none of the 18 public web-audited headline pairs currently cross through it.`
+              ? `${LEAGUE_BY_CODE[leagueFilter].name} (${LEAGUE_BY_CODE[leagueFilter].spanNote}) is tracked in our ${era === "2008-2026" ? "13-league" : "10-league"} audit (${LEAGUE_BY_CODE[leagueFilter].coveragePct.toFixed(0)}% Cricsheet coverage), though none of the publicly verified headline pairs currently filter into this combination.`
               : "Try widening your category or league filter to inspect the full set."}
           </p>
           <Button
@@ -203,17 +302,36 @@ export function RivalryIndex({
           </Button>
         </div>
       ) : (
-        /* Swiss broadsheet hairline grid (zero nested cards, single-elevation surface) */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[var(--border)] bg-[var(--card)]">
           {filteredRivalries.map((rivalry) => {
-            const isExact = rivalry.tier === "exact-2021-2026";
-            const barWidthPct = Math.min(
-              100,
-              Math.max(24, (rivalry.documentedBalls / MAX_DOCUMENTED_BALLS) * 100)
-            );
+            const isExact2021 = rivalry.tier === "exact-2021-2026";
+            const isVerifiedAllTimeSingle =
+              era === "2008-2026" &&
+              rivalry.tier === "historical-verified" &&
+              rivalry.leaguesCount === 1;
+            const barWidthPct = rivalry.unverifiedBallVolume
+              ? 46
+              : Math.min(
+                  100,
+                  Math.max(22, (rivalry.documentedBalls / maxBallsInEra) * 100)
+                );
             const hasUnknownSegment = rivalry.leagues.some(
               (seg) => seg.balls === null
             );
+
+            const displayNumber = rivalry.unverifiedBallVolume
+              ? "7 dismissals"
+              : era === "2021-2026" && rivalry.exact2021To2026Balls !== null
+                ? `${rivalry.exact2021To2026Balls}${rivalry.id === "pooran-narine" ? "+" : ""} balls`
+                : `${rivalry.documentedBalls}${
+                    rivalry.id === "pooran-narine" ||
+                    rivalry.id === "pollard-narine" ||
+                    rivalry.id === "pooran-raza" ||
+                    rivalry.id === "pollard-bravo" ||
+                    rivalry.id === "dhoni-malinga"
+                      ? "+"
+                      : ""
+                  } balls`;
 
             return (
               <article
@@ -231,7 +349,6 @@ export function RivalryIndex({
                 className="group flex flex-col justify-between p-5 border-r border-b border-[var(--border)] transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--secondary)]/55 focus-visible:bg-[var(--secondary)]/55 cursor-pointer"
               >
                 <div>
-                  {/* Title & subtle open arrow */}
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="broadsheet-body font-semibold text-[var(--foreground)] leading-snug">
                       {rivalry.batter} vs. {rivalry.bowler}
@@ -239,11 +356,12 @@ export function RivalryIndex({
                     <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--muted-foreground)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--primary)] mt-0.5" />
                   </div>
 
-                  {/* Quiet unboxed metadata line (zero pills!) */}
                   <div className="mt-1 flex items-center gap-1.5 broadsheet-sm text-[var(--muted-foreground)]">
                     <span
                       className={
-                        isExact ? "font-medium text-[var(--primary)]" : ""
+                        isExact2021 || isVerifiedAllTimeSingle
+                          ? "font-medium text-[var(--primary)]"
+                          : ""
                       }
                     >
                       {rivalry.tierLabel}
@@ -255,12 +373,9 @@ export function RivalryIndex({
                     </span>
                   </div>
 
-                  {/* Primary numeric readout */}
                   <div className="mt-3.5 flex items-baseline justify-between gap-2">
                     <span className="broadsheet-heading text-[var(--foreground)] tabular-nums">
-                      {rivalry.exact2021To2026Balls !== null
-                        ? `${rivalry.exact2021To2026Balls}${rivalry.id === "pooran-narine" ? "+" : ""} balls`
-                        : `${rivalry.documentedBalls}${rivalry.id === "pollard-narine" || rivalry.id === "pooran-raza" ? "+" : ""} balls`}
+                      {displayNumber}
                     </span>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -268,7 +383,8 @@ export function RivalryIndex({
                           onClick={(e) => e.stopPropagation()}
                           className="inline-flex items-center gap-1 broadsheet-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] tabular-nums"
                         >
-                          {rivalry.exact2021To2026Balls !== null
+                          {era === "2021-2026" &&
+                          rivalry.exact2021To2026Balls !== null
                             ? "2021-2026"
                             : rivalry.documentedSpan}
                           <Info className="h-3.5 w-3.5 shrink-0" />
@@ -287,17 +403,20 @@ export function RivalryIndex({
                       >
                         {rivalry.leagues.map((seg) => {
                           const color = LEAGUE_BY_CODE[seg.league].color;
-                          const isHatched =
-                            !isExact && !seg.strictlyInWindow
-                              ? true
-                              : seg.balls === null;
+                          const isHatched = rivalry.unverifiedBallVolume
+                            ? true
+                            : isVerifiedAllTimeSingle
+                              ? false
+                              : !isExact2021 && !seg.strictlyInWindow
+                                ? true
+                                : seg.balls === null;
                           const flexGrow =
                             seg.balls !== null
                               ? Math.max(6, seg.balls)
                               : Math.max(
                                   12,
                                   Math.round(
-                                    rivalry.documentedBalls /
+                                    (rivalry.documentedBalls || 60) /
                                       Math.max(1, rivalry.leagues.length)
                                   )
                                 );
@@ -328,7 +447,6 @@ export function RivalryIndex({
                       )}
                     </div>
 
-                    {/* Clean plain-text league breakdown */}
                     <p className="mt-1.5 broadsheet-sm text-[var(--muted-foreground)] tabular-nums truncate">
                       {rivalry.leagues
                         .map((seg) =>
@@ -340,18 +458,16 @@ export function RivalryIndex({
                     </p>
                   </div>
 
-                  {/* Story hook */}
                   <p className="mt-3 broadsheet-sm text-[var(--foreground)]/90 line-clamp-3">
                     {rivalry.storyHook}
                   </p>
                 </div>
 
-                {/* Optional 2026 teammate twist or scoring highlight */}
                 {(rivalry.teammateTwist || rivalry.scoringSummary) && (
                   <div className="mt-4 pt-3 border-t border-[var(--border)]">
                     {rivalry.teammateTwist ? (
                       <p className="broadsheet-sm font-medium text-[var(--primary)] line-clamp-2">
-                        2026 twist: {rivalry.teammateTwist}
+                        Teammate twist: {rivalry.teammateTwist}
                       </p>
                     ) : (
                       <p className="broadsheet-sm text-[var(--muted-foreground)] tabular-nums truncate">

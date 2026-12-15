@@ -38,25 +38,38 @@ export function RivalryDetailSheet({
               <div className="grid grid-cols-2 gap-4 pb-5 border-b border-[var(--border)]">
                 <div>
                   <p className="broadsheet-sm text-[var(--muted-foreground)]">
-                    {rivalry.exact2021To2026Balls !== null
-                      ? "Verified 2021-2026 balls"
-                      : "Documented franchise span"}
+                    {rivalry.unverifiedBallVolume
+                      ? "Verified all-time record"
+                      : rivalry.exact2021To2026Balls !== null
+                        ? "Verified 2021-2026 balls"
+                        : "Documented franchise span"}
                   </p>
                   <p className="broadsheet-heading text-[var(--foreground)] tabular-nums mt-0.5">
-                    {rivalry.exact2021To2026Balls !== null
-                      ? `${rivalry.exact2021To2026Balls}${rivalry.id === "pooran-narine" ? "+" : ""}`
-                      : `${rivalry.documentedBalls}${rivalry.id === "pollard-narine" || rivalry.id === "pooran-raza" ? "+" : ""}`}
+                    {rivalry.unverifiedBallVolume
+                      ? "7 dismissals"
+                      : rivalry.exact2021To2026Balls !== null
+                        ? `${rivalry.exact2021To2026Balls}${rivalry.id === "pooran-narine" ? "+" : ""}`
+                        : `${rivalry.documentedBalls}${
+                            rivalry.id === "pollard-narine" ||
+                            rivalry.id === "pooran-raza" ||
+                            rivalry.id === "pollard-bravo" ||
+                            rivalry.id === "dhoni-malinga"
+                              ? "+"
+                              : ""
+                          }`}
                   </p>
                   <p className="broadsheet-sm text-[var(--muted-foreground)] tabular-nums">
-                    {rivalry.exact2021To2026Balls !== null
-                      ? `${rivalry.documentedBalls} career franchise (${rivalry.documentedSpan})`
-                      : `Span: ${rivalry.documentedSpan}`}
+                    {rivalry.unverifiedBallVolume
+                      ? `Span: ${rivalry.documentedSpan}`
+                      : rivalry.exact2021To2026Balls !== null
+                        ? `${rivalry.documentedBalls} career franchise (${rivalry.documentedSpan})`
+                        : `Span: ${rivalry.documentedSpan}`}
                   </p>
                 </div>
 
                 <div>
                   <p className="broadsheet-sm text-[var(--muted-foreground)]">
-                    Distinct matches
+                    Audit status
                   </p>
                   <p className="broadsheet-body font-semibold text-[var(--foreground)] mt-1.5">
                     {rivalry.distinctMatchesLabel}
@@ -87,7 +100,7 @@ export function RivalryDetailSheet({
               {rivalry.teammateTwist && (
                 <div className="p-4 rounded-md bg-[var(--accent)] border border-[#c5e0d3]">
                   <p className="broadsheet-sm font-semibold text-[var(--accent-foreground)]">
-                    2026 teammate plot twist
+                    Teammate overlap plot twist
                   </p>
                   <p className="broadsheet-sm text-[var(--foreground)] mt-1">
                     {rivalry.teammateTwist}
@@ -127,7 +140,9 @@ export function RivalryDetailSheet({
                         <p className="broadsheet-sm text-[var(--muted-foreground)] mt-1">
                           {seg.strictlyInWindow
                             ? "Strictly 2021-2026"
-                            : "Includes pre-2021 span"}
+                            : meta.isHistoricalOrSecondary
+                              ? meta.spanNote
+                              : "Includes pre-2021 span"}
                           {seg.teamsNote ? ` · ${seg.teamsNote}` : ""}
                         </p>
                       </div>
@@ -154,7 +169,8 @@ export function RivalryDetailSheet({
                           </span>
                           <span
                             className={
-                              clash.status === "teammates-2026"
+                              clash.status === "teammates-2026" ||
+                              clash.status === "former-teammates"
                                 ? "font-semibold text-[var(--primary)]"
                                 : "text-[var(--muted-foreground)]"
                             }
@@ -162,8 +178,10 @@ export function RivalryDetailSheet({
                             {clash.status === "verified-opponents"
                               ? "Verified opponents"
                               : clash.status === "teammates-2026"
-                                ? "Teammates"
-                                : "XI pending Cricsheet"}
+                                ? "2026 teammates"
+                                : clash.status === "former-teammates"
+                                  ? "Teammates & rivals"
+                                  : "XI pending Cricsheet"}
                           </span>
                         </div>
                         <p className="broadsheet-sm text-[var(--foreground)] mt-1">

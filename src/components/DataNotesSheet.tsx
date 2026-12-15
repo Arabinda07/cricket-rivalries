@@ -18,24 +18,26 @@ interface DataNotesSheetProps {
 }
 
 export function DataNotesSheet({ open, onOpenChange }: DataNotesSheetProps) {
+  const coreLeagues = LEAGUES_META.filter((l) => !l.isHistoricalOrSecondary);
+  const historicalLeagues = LEAGUES_META.filter((l) => l.isHistoricalOrSecondary);
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Data scope and caveats</SheetTitle>
           <SheetDescription>
-            Audit across 10 Men's franchise T20 leagues (2021-2026) as of December 15, 2026
+            Audit across 13 global Men's franchise leagues (2008-2026) through December 15, 2026
           </SheetDescription>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-          {/* Why hatched bars exist */}
           <div className="space-y-3">
             <h4 className="broadsheet-body font-semibold text-[var(--foreground)]">
               Why public cricket portals disagree
             </h4>
             <p className="broadsheet-sm text-[var(--muted-foreground)]">
-              Every figure in Franchise Circuit is strictly audited from Cricsheet-derived portals and official match reports without inventing missing ball counts or distinct match totals. Four real-world barriers explain why some rivalries display hatched spans:
+              Every figure in Franchise Circuit is strictly audited from Cricsheet-derived portals, CricketStudio, Wisden, and official match records without inventing missing ball counts or match totals:
             </p>
             <div className="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
               {DATA_BARRIERS.map((barrier) => (
@@ -53,20 +55,17 @@ export function DataNotesSheet({ open, onOpenChange }: DataNotesSheetProps) {
 
           <Separator />
 
-          {/* 10-league Cricsheet coverage table */}
+          {/* Core 10 Active Leagues */}
           <div className="space-y-3">
             <div className="flex items-baseline justify-between gap-2">
               <h4 className="broadsheet-body font-semibold text-[var(--foreground)]">
-                Cricsheet 10-league coverage
+                10 active flagship leagues (Cricsheet)
               </h4>
               <span className="broadsheet-sm font-semibold text-[var(--primary)] tabular-nums">
-                {CRICSHEET_TOTALS.coveragePct}% ({CRICSHEET_TOTALS.indexedMatches.toLocaleString()}/
-                {CRICSHEET_TOTALS.totalMatches.toLocaleString()})
+                {CRICSHEET_TOTALS.coreCoveragePct}% ({CRICSHEET_TOTALS.coreIndexedMatches.toLocaleString()}/
+                {CRICSHEET_TOTALS.coreTotalMatches.toLocaleString()})
               </span>
             </div>
-            <p className="broadsheet-sm text-[var(--muted-foreground)]">
-              Six leagues have 100% historical coverage; all 57 missing matches sit in older pre-2021 editions of BPL, BBL, CPL, and PSL. Excludes T20Is, ODIs, T20 Blast, SMAT, and Super Smash.
-            </p>
 
             <div className="border-t border-[var(--border)]">
               <table className="w-full text-left border-collapse">
@@ -78,7 +77,7 @@ export function DataNotesSheet({ open, onOpenChange }: DataNotesSheetProps) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border)] broadsheet-sm">
-                  {LEAGUES_META.map((lg) => (
+                  {coreLeagues.map((lg) => (
                     <tr key={lg.code}>
                       <td className="py-2 pr-2 font-medium text-[var(--foreground)]">
                         <span className="inline-flex items-center gap-2">
@@ -101,6 +100,51 @@ export function DataNotesSheet({ open, onOpenChange }: DataNotesSheetProps) {
                       </td>
                       <td className="py-2 pl-2 text-right tabular-nums font-medium text-[var(--foreground)]">
                         {lg.coveragePct.toFixed(2)}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 3 Historical & Secondary Leagues */}
+          <div className="space-y-3">
+            <h4 className="broadsheet-body font-semibold text-[var(--foreground)]">
+              3 historical & secondary franchise leagues
+            </h4>
+            <p className="broadsheet-sm text-[var(--muted-foreground)]">
+              Added for the 2008-2026 expansion. Domestic county/state T20 competitions (T20 Blast, SMAT, Super Smash, CSA T20) remain excluded.
+            </p>
+            <div className="border-t border-[var(--border)]">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--border)] broadsheet-sm text-[var(--muted-foreground)]">
+                    <th className="py-2 pr-2 font-medium">League</th>
+                    <th className="py-2 px-2 font-medium text-right">Span & matches</th>
+                    <th className="py-2 pl-2 font-medium text-right">Cricsheet</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)] broadsheet-sm">
+                  {historicalLeagues.map((lg) => (
+                    <tr key={lg.code}>
+                      <td className="py-2 pr-2 font-medium text-[var(--foreground)]">
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            className="inline-block w-2 h-2 rounded-xs shrink-0"
+                            style={{ backgroundColor: lg.color }}
+                            aria-hidden="true"
+                          />
+                          <span>{lg.code}</span>
+                        </span>
+                      </td>
+                      <td className="py-2 px-2 text-right tabular-nums text-[var(--muted-foreground)]">
+                        {lg.spanNote} (~{lg.totalMatches}M)
+                      </td>
+                      <td className="py-2 pl-2 text-right tabular-nums font-medium text-[var(--foreground)]">
+                        {lg.coveragePct === 100
+                          ? "100.00%"
+                          : "Not hosted"}
                       </td>
                     </tr>
                   ))}

@@ -1,19 +1,22 @@
 import { useState, useMemo } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
-  FLOW_FEATURED_IDS,
+  FLOW_FEATURED_2008_IDS,
+  FLOW_FEATURED_2021_IDS,
   LEAGUE_BY_CODE,
   RIVALRIES,
+  type EraMode,
   type LeagueCode,
   type RivalryRecord,
 } from "@/src/data/franchiseData";
 
 interface LeagueFlowDiagramProps {
+  era: EraMode;
   onSelectRivalry: (rivalry: RivalryRecord) => void;
   onSelectLeague: (league: LeagueCode) => void;
 }
 
-const FLOW_LEAGUES: LeagueCode[] = [
+const FLOW_LEAGUES_2021: LeagueCode[] = [
   "IPL",
   "CPL",
   "ILT20",
@@ -24,22 +27,33 @@ const FLOW_LEAGUES: LeagueCode[] = [
   "BPL",
 ];
 
+const FLOW_LEAGUES_2008: LeagueCode[] = [
+  "IPL",
+  "CPL",
+  "CLT20",
+  "ILT20",
+  "PSL",
+  "MLC",
+  "BBL",
+  "BPL",
+];
+
 export function LeagueFlowDiagram({
+  era,
   onSelectRivalry,
   onSelectLeague,
 }: LeagueFlowDiagramProps) {
   const [hoveredRivalryId, setHoveredRivalryId] = useState<string | null>(null);
   const [hoveredLeague, setHoveredLeague] = useState<LeagueCode | null>(null);
 
-  const featuredRivalries = useMemo(
-    () =>
-      FLOW_FEATURED_IDS.map((id) => RIVALRIES.find((r) => r.id === id)!).filter(
-        Boolean
-      ),
-    []
-  );
+  const flowLeagues = era === "2008-2026" ? FLOW_LEAGUES_2008 : FLOW_LEAGUES_2021;
 
-  // SVG coordinate layout (desktop 1020 x 430 coordinate space with generous label room)
+  const featuredRivalries = useMemo(() => {
+    const ids =
+      era === "2008-2026" ? FLOW_FEATURED_2008_IDS : FLOW_FEATURED_2021_IDS;
+    return ids.map((id) => RIVALRIES.find((r) => r.id === id)!).filter(Boolean);
+  }, [era]);
+
   const width = 1020;
   const height = 432;
   const leftLabelX = 278;
@@ -51,7 +65,7 @@ export function LeagueFlowDiagram({
   const usableHeight = height - topPad - bottomPad;
 
   const leftRowStep = usableHeight / featuredRivalries.length;
-  const rightRowStep = usableHeight / FLOW_LEAGUES.length;
+  const rightRowStep = usableHeight / flowLeagues.length;
 
   const rivalryYMap = useMemo(() => {
     const map: Record<string, number> = {};
@@ -63,13 +77,12 @@ export function LeagueFlowDiagram({
 
   const leagueYMap = useMemo(() => {
     const map = {} as Record<LeagueCode, number>;
-    FLOW_LEAGUES.forEach((code, idx) => {
+    flowLeagues.forEach((code, idx) => {
       map[code] = topPad + idx * rightRowStep + rightRowStep / 2;
     });
     return map;
-  }, [rightRowStep]);
+  }, [flowLeagues, rightRowStep]);
 
-  // Build flow links
   const links = useMemo(() => {
     const items: {
       key: string;
@@ -85,13 +98,13 @@ export function LeagueFlowDiagram({
     featuredRivalries.forEach((rivalry) => {
       const y1 = rivalryYMap[rivalry.id];
       rivalry.leagues.forEach((seg) => {
-        if (!FLOW_LEAGUES.includes(seg.league)) return;
+        if (!flowLeagues.includes(seg.league)) return;
         const y2 = leagueYMap[seg.league];
         const cx1 = leftNodeX + (rightNodeX - leftNodeX) * 0.44;
         const cx2 = leftNodeX + (rightNodeX - leftNodeX) * 0.56;
         const pathD = `M ${leftNodeX} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${rightNodeX} ${y2}`;
         const visualWeight =
-          seg.balls !== null ? Math.max(2.2, Math.min(13, seg.balls / 8.5)) : 2.5;
+          seg.balls !== null ? Math.max(2.2, Math.min(13, seg.balls / 9.5)) : 2.5;
         items.push({
           key: `${rivalry.id}-${seg.league}`,
           rivalry,
@@ -106,7 +119,7 @@ export function LeagueFlowDiagram({
     });
 
     return items;
-  }, [featuredRivalries, rivalryYMap, leagueYMap]);
+  }, [featuredRivalries, flowLeagues, rivalryYMap, leagueYMap]);
 
   const isHighlightedLink = (rivalryId: string, league: LeagueCode) => {
     if (!hoveredRivalryId && !hoveredLeague) return true;
@@ -133,12 +146,24 @@ export function LeagueFlowDiagram({
     return false;
   };
 
+  const formatLeftSubtitle = (r: RivalryRecord) => {
+    if (r.unverifiedBallVolume) {
+      return `7 T20 dismissals · ${r.leaguesCount} leagues`;
+    }
+    if (era === "2021-2026" && r.exact2021To2026Balls !== null) {
+      return `${r.exact2021To2026Balls}${r.id === "pooran-narine" ? "+" : ""} balls (2021-26) · ${r.leaguesCount} leagues`;
+    }
+    return `${r.documentedBalls}${r.id === "pooran-narine" || r.id === "pollard-narine" || r.id === "pollard-bravo" || r.id === "dhoni-malinga" ? "+" : ""} balls (${r.documentedSpan}) · ${r.leaguesCount} leagues`;
+  };
+
   const activeCaption = useMemo(() => {
     if (hoveredRivalryId) {
       const r = featuredRivalries.find((item) => item.id === hoveredRivalryId);
       if (r) {
         const leagueList = r.leagues
-          .map((l) => (l.balls !== null ? `${l.league} (${l.balls}B)` : `${l.league} (unindexed)`))
+          .map((l) =>
+            l.balls !== null ? `${l.league} (${l.balls}B)` : `${l.league} (unsplit)`
+          )
           .join(" · ");
         return `${r.batter} vs. ${r.bowler}: ${r.leaguesCount} leagues (${leagueList}). Click to open full dossier.`;
       }
@@ -148,10 +173,12 @@ export function LeagueFlowDiagram({
         r.leagues.some((l) => l.league === hoveredLeague)
       );
       const meta = LEAGUE_BY_CODE[hoveredLeague];
-      return `${meta.name} (${meta.region}): connects ${matching.length} featured multi-league rivalries. Click to filter the full index below.`;
+      return `${meta.name} (${meta.spanNote}): connects ${matching.length} featured multi-league rivalries. Click to filter the full index below.`;
     }
-    return "Hover any rivalry or league to trace cross-continent overlap. Solid curves show documented ball counts; dashed curves mark verified meetings with unsplit or unindexed totals.";
-  }, [hoveredRivalryId, hoveredLeague, featuredRivalries]);
+    return era === "2008-2026"
+      ? "Showing all-time multi-league pioneers from CLT20 (2009) through MLC and ILT20 (2026). Hover any pair or league to trace overlap."
+      : "Showing 2021-2026 multi-league rivalries across active circuits. Solid curves show documented balls; dashed curves mark verified meetings with unsplit totals.";
+  }, [hoveredRivalryId, hoveredLeague, featuredRivalries, era]);
 
   return (
     <div className="border-t border-b border-[var(--border)] bg-[var(--card)]">
@@ -159,10 +186,12 @@ export function LeagueFlowDiagram({
       <div className="hidden md:block px-5 pt-5 pb-3">
         <div className="flex items-center justify-between gap-4 pb-3 border-b border-[var(--border)]">
           <span className="broadsheet-sm font-medium text-[var(--muted-foreground)]">
-            Multi-league rivalry pair
+            {era === "2008-2026"
+              ? "All-time multi-league pioneers (2008-2026)"
+              : "Active multi-league rivalries (2021-2026)"}
           </span>
           <span className="broadsheet-sm text-[var(--muted-foreground)]">
-            Click a pair to inspect jerseys · Click a league to filter all 18 rivalries
+            Click a pair to inspect jerseys · Click a league to filter all rivalries
           </span>
           <span className="broadsheet-sm font-medium text-[var(--muted-foreground)]">
             Franchise circuit
@@ -173,9 +202,8 @@ export function LeagueFlowDiagram({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto select-none"
           role="img"
-          aria-label="Interactive league-flow diagram connecting eight multi-league cricket rivalries to eight franchise T20 leagues."
+          aria-label="Interactive league-flow diagram connecting eight multi-league cricket rivalries to eight global franchise T20 leagues."
         >
-          {/* Flow paths */}
           <g>
             {links.map((link) => {
               const active = isHighlightedLink(link.rivalry.id, link.league);
@@ -203,7 +231,9 @@ export function LeagueFlowDiagram({
             {featuredRivalries.map((rivalry) => {
               const y = rivalryYMap[rivalry.id];
               const active = isHighlightedRivalry(rivalry);
-              const isTier1 = rivalry.tier === "exact-2021-2026";
+              const isHighlightedAccent =
+                rivalry.tier === "exact-2021-2026" ||
+                rivalry.id === "gayle-narine";
               return (
                 <g
                   key={rivalry.id}
@@ -241,21 +271,19 @@ export function LeagueFlowDiagram({
                     x={leftLabelX}
                     y={y + 15}
                     textAnchor="end"
-                    fill={isTier1 ? "#0F6A43" : "#525866"}
+                    fill={isHighlightedAccent ? "#0F6A43" : "#525866"}
                     fontSize="13"
                     fontWeight="500"
                     fontFamily="DM Sans, sans-serif"
                     className="tabular-nums"
                   >
-                    {rivalry.exact2021To2026Balls !== null
-                      ? `${rivalry.exact2021To2026Balls}${rivalry.id === "pooran-narine" ? "+" : ""} balls (2021-26) · ${rivalry.leaguesCount} leagues`
-                      : `${rivalry.documentedBalls} balls (${rivalry.documentedSpan}) · ${rivalry.leaguesCount} leagues`}
+                    {formatLeftSubtitle(rivalry)}
                   </text>
                   <circle
                     cx={leftNodeX}
                     cy={y}
-                    r={isTier1 ? 4.5 : 3.5}
-                    fill={isTier1 ? "#0F6A43" : "#111315"}
+                    r={isHighlightedAccent ? 4.5 : 3.5}
+                    fill={isHighlightedAccent ? "#0F6A43" : "#111315"}
                   />
                 </g>
               );
@@ -264,7 +292,7 @@ export function LeagueFlowDiagram({
 
           {/* Right nodes: Leagues */}
           <g>
-            {FLOW_LEAGUES.map((code) => {
+            {flowLeagues.map((code) => {
               const y = leagueYMap[code];
               const meta = LEAGUE_BY_CODE[code];
               const active = isHighlightedLeague(code);
@@ -321,7 +349,8 @@ export function LeagueFlowDiagram({
                     fontFamily="DM Sans, sans-serif"
                     className="tabular-nums"
                   >
-                    {meta.region} · {pairCount} {pairCount === 1 ? "pair" : "pairs"}
+                    {meta.code === "CLT20" ? "2009-14" : meta.region} · {pairCount}{" "}
+                    {pairCount === 1 ? "pair" : "pairs"}
                   </text>
                 </g>
               );
@@ -330,7 +359,7 @@ export function LeagueFlowDiagram({
         </svg>
       </div>
 
-      {/* Mobile clean scannable fallback (no tiny squished SVG on narrow screens) */}
+      {/* Mobile clean scannable fallback */}
       <div className="md:hidden divide-y divide-[var(--border)]">
         {featuredRivalries.map((rivalry) => (
           <button
@@ -360,7 +389,6 @@ export function LeagueFlowDiagram({
                     opacity: seg.balls === null ? 0.45 : 0.9,
                   }}
                   className="h-full block"
-                  title={`${seg.league}: ${seg.balls !== null ? `${seg.balls} balls` : "verified clash"}`}
                 />
               ))}
             </div>
@@ -383,7 +411,7 @@ export function LeagueFlowDiagram({
           </span>
           <span className="inline-flex items-center gap-2">
             <span className="inline-block w-5 border-t-2 border-dashed border-[#111315]/70" />
-            Verified clash (unindexed split)
+            Verified clash (unsplit or non-Cricsheet)
           </span>
         </div>
       </div>

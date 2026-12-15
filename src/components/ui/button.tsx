@@ -4,12 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/src/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-md font-medium transition-[background-color,color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-md font-medium broadsheet-sm transition-[background-color,color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] cursor-pointer",
   {
     variants: {
       variant: {
         default:
-          "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[#0c5636]",
+          "bg-[#0F6A43] text-white hover:bg-[#0B5233]",
         outline:
           "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)]",
         ghost:
@@ -17,8 +17,8 @@ const buttonVariants = cva(
         link: "text-[var(--primary)] underline-offset-4 hover:underline px-0",
       },
       size: {
-        default: "h-10 px-4 py-2 text-[var(--text-sm)]",
-        sm: "h-9 px-3.5 text-[var(--text-sm)]",
+        default: "h-10 px-4 py-2",
+        sm: "h-9 px-3.5",
         icon: "h-10 w-10",
       },
     },

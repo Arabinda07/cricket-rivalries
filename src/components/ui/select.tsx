@@ -14,7 +14,7 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex h-10 items-center justify-between gap-2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-3.5 text-[var(--text-sm)] font-medium text-[var(--foreground)] transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
+      "inline-flex h-10 items-center justify-between gap-2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-3.5 broadsheet-sm font-medium text-[var(--foreground)] transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
       className
     )}
     {...props}
@@ -63,7 +63,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-pointer select-none items-center rounded-sm py-2 pl-8 pr-3 text-[var(--text-sm)] text-[var(--foreground)] outline-none transition-colors duration-100 focus:bg-[var(--secondary)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex w-full cursor-pointer select-none items-center rounded-sm py-2 pl-8 pr-3 broadsheet-sm text-[var(--foreground)] outline-none transition-colors duration-100 focus:bg-[var(--secondary)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
     {...props}
