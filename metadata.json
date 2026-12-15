@@ -1,0 +1,6 @@
+{
+  "name": "Franchise Circuit",
+  "description": "An interactive sports broadsheet exploring how global T20 franchise cricket pits the same batters and bowlers against each other across leagues, continents, and jerseys.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
