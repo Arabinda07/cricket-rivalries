@@ -1,0 +1,205 @@
+/* ==========================================================================
+   Franchise Circuit — Design Tokens (Single Source of Truth)
+   --------------------------------------------------------------------------
+   EVERY visual value in the application lives in this file.
+   Do not hardcode colors, shadows, font stacks, radii, or motion curves in
+   components, charts, or DESIGN.md. Update values here and reference them
+   via CSS custom properties (or the runtime token resolver for Canvas 2D).
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ------------------------------------------------------------------------
+     1. Surfaces & Ground (Cool Nocturnal Stadium Neutrals)
+     ------------------------------------------------------------------------ */
+  --background: #0b0e13;
+  --foreground: #f1f4f8;
+  --card: #11161e;
+  --card-foreground: #f1f4f8;
+  --popover: #11161e;
+  --popover-foreground: #f1f4f8;
+  --secondary: #161d28;
+  --secondary-foreground: #f1f4f8;
+  --surface-hover: #1c2534;
+  --muted: #161d28;
+  --muted-foreground: #9aa5b6;
+  --accent: #132a22;
+  --accent-foreground: #34d399;
+
+  /* ------------------------------------------------------------------------
+     2. Primary Action & Focus (Floodlight Turf Emerald)
+     ------------------------------------------------------------------------ */
+  --primary: #34d399;
+  --primary-fill: #10b981;
+  --primary-fill-hover: #34d399;
+  --primary-foreground: #041b12;
+  --ring: #34d399;
+  --selection-bg: rgba(52, 211, 153, 0.28);
+
+  /* ------------------------------------------------------------------------
+     3. Borders & Form Edges
+     ------------------------------------------------------------------------ */
+  --border: #222b38;
+  --border-hover: #39485e;
+  --border-active: #2f3d52;
+  --input: #2c3748;
+
+  /* ------------------------------------------------------------------------
+     4. Semantic Data Signals
+     ------------------------------------------------------------------------ */
+  --signal-amber: #fbbf24;
+  --signal-amber-surface: rgba(251, 191, 36, 0.08);
+  --signal-amber-border: rgba(251, 191, 36, 0.32);
+  --signal-rose: #fb7185;
+  --signal-cobalt: #60a5fa;
+
+  /* ------------------------------------------------------------------------
+     5. Atmospheric Overlays, Cover Glass & Elevation Shadows
+     ------------------------------------------------------------------------ */
+  --overlay-backdrop: rgba(4, 7, 11, 0.74);
+  --cover-glass-bg: rgba(17, 22, 30, 0.82);
+  --cover-glass-hover: rgba(28, 37, 52, 0.95);
+  --cover-glass-border: rgba(241, 244, 248, 0.18);
+  --cover-glass-border-strong: rgba(241, 244, 248, 0.24);
+  --cover-scrim: linear-gradient(
+    180deg,
+    rgba(11, 14, 19, 0.32) 0%,
+    rgba(11, 14, 19, 0.08) 40%,
+    rgba(11, 14, 19, 0.62) 84%,
+    #0b0e13 100%
+  );
+  --cover-veil-gradient: radial-gradient(
+    ellipse at 42% 45%,
+    rgba(11, 14, 19, 0.78) 0%,
+    rgba(11, 14, 19, 0.48) 54%,
+    rgba(11, 14, 19, 0) 80%
+  );
+  --tooltip-bg: rgba(11, 14, 19, 0.96);
+  --shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.62);
+  --shadow-tooltip: 0 14px 32px rgba(0, 0, 0, 0.55);
+
+  /* ------------------------------------------------------------------------
+     6. Data Visualization & Chart Tokens (SVG + HTML5 Canvas)
+     ------------------------------------------------------------------------ */
+  --chart-surface: #11161e;
+  --chart-surface-subtle: #161d28;
+  --chart-strip-bg: rgba(22, 29, 40, 0.72);
+  --chart-grid: #1f2836;
+  --chart-axis: #64748b;
+  --chart-ink: #f1f4f8;
+  --chart-muted: #9aa5b6;
+  --chart-neutral: #94a3b8;
+  --chart-emerald: #34d399;
+  --chart-emerald-tint: rgba(52, 211, 153, 0.065);
+  --chart-emerald-rail: rgba(52, 211, 153, 0.28);
+  --chart-emerald-bar: #10b981;
+  --chart-emerald-area: rgba(52, 211, 153, 0.14);
+  --chart-emerald-band: rgba(52, 211, 153, 0.045);
+  --chart-amber: #fbbf24;
+  --chart-amber-whisker: rgba(251, 191, 36, 0.55);
+  --chart-amber-badge-bg: #231b0e;
+  --chart-cobalt: #60a5fa;
+  --chart-rose: #fb7185;
+  --chart-slate-bar: #475569;
+  --chart-slate-track: rgba(51, 65, 85, 0.75);
+  --chart-ci-band: rgba(148, 163, 184, 0.28);
+  --chart-iqr-band: rgba(148, 163, 184, 0.11);
+  --chart-ci-mean: #e2e8f0;
+  --chart-opponent-rail: #2a3444;
+  --chart-connector-muted: #3e4c63;
+  --chart-label-halo: rgba(17, 22, 30, 0.94);
+  --chart-crosshair: rgba(241, 244, 248, 0.34);
+  --chart-dot-stroke: #0b0e13;
+  --chart-dot-stroke-hover: #f1f4f8;
+  --chart-row-hover: rgba(28, 37, 52, 0.72);
+
+  /* ------------------------------------------------------------------------
+     7. Competition Palette Tokens (11 Franchise Leagues + 3 International)
+     ------------------------------------------------------------------------ */
+  --league-ipl: #60a5fa;
+  --league-cpl: #f87171;
+  --league-psl: #34d399;
+  --league-bbl: #38bdf8;
+  --league-bpl: #2dd4bf;
+  --league-lpl: #818cf8;
+  --league-sa20: #fbbf24;
+  --league-ilt20: #fb923c;
+  --league-mlc: #94a3b8;
+  --league-hundred: #a78bfa;
+  --league-msl: #cbd5e1;
+  --league-t20i: #e2e8f0;
+  --league-odi: #94a3b8;
+  --league-test: #64748b;
+
+  /* ------------------------------------------------------------------------
+     8. Multi-Club Ownership (MCO) Group Palette Tokens
+     ------------------------------------------------------------------------ */
+  --mco-mi: #60a5fa;
+  --mco-kkr: #a78bfa;
+  --mco-csk: #facc15;
+  --mco-capitals: #38bdf8;
+  --mco-royals: #f472b6;
+  --mco-sun: #fb923c;
+  --mco-rpsg: #22d3ee;
+  --mco-punjab: #f87171;
+  --mco-independent: #94a3b8;
+
+  /* ------------------------------------------------------------------------
+     9. Typography Families, Scale, Leading & Tracking
+     ------------------------------------------------------------------------ */
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --text-cover: clamp(4.4rem, 11.4vw, 11.2rem);
+  --text-display: clamp(2.15rem, 3.8vw, 3.25rem);
+  --text-kpi-lead: 3rem;
+  --text-kpi: 2.125rem;
+  --text-kpi-drawer: 1.75rem;
+  --text-heading: 1.875rem;
+  --text-wordmark: 1.625rem;
+  --text-lead: 1.0625rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.8125rem;
+  --text-caption: 0.75rem;
+  --text-micro: 0.71875rem;
+
+  --leading-cover: 0.86;
+  --leading-display: 0.98;
+  --leading-heading: 1.12;
+  --leading-body: 1.62;
+  --leading-sm: 1.48;
+
+  --tracking-display: -0.025em;
+  --tracking-heading: -0.015em;
+  --tracking-body: 0.005em;
+
+  /* ------------------------------------------------------------------------
+     10. Layout Rail, Reading Measure & Spacing Rhythm
+     ------------------------------------------------------------------------ */
+  --container-max: 1240px;
+  --measure-prose: 64ch;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-section: 3.5rem;
+
+  /* ------------------------------------------------------------------------
+     11. Radii & Motion Timing
+     ------------------------------------------------------------------------ */
+  --radius: 0.375rem;
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+
+  --duration-fast: 150ms;
+  --duration-overlay-in: 180ms;
+  --duration-overlay-out: 150ms;
+  --duration-sheet-in: 220ms;
+  --duration-sheet-out: 170ms;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}

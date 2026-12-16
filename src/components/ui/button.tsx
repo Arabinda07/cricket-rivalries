@@ -1,52 +1,39 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/src/lib/utils";
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-md font-medium broadsheet-sm transition-[background-color,color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] cursor-pointer",
-  {
-    variants: {
-      variant: {
-        default:
-          "bg-[#0F6A43] text-white hover:bg-[#0B5233]",
-        outline:
-          "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)]",
-        ghost:
-          "text-[var(--foreground)] hover:bg-[var(--secondary)]",
-        link: "text-[var(--primary)] underline-offset-4 hover:underline px-0",
-      },
-      size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 px-3.5",
-        icon: "h-10 w-10",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-);
+type ButtonVariant = "default" | "outline" | "ghost";
+type ButtonSize = "default" | "sm";
+
+const BASE_CLASSES =
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-md font-medium broadsheet-sm transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out-quint)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] cursor-pointer";
+
+const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  default:
+    "bg-[var(--primary-fill)] text-[var(--primary-foreground)] font-semibold hover:bg-[var(--primary-fill-hover)]",
+  outline:
+    "border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-hover)]",
+  ghost: "text-[var(--foreground)] hover:bg-[var(--surface-hover)]",
+};
+
+const SIZE_CLASSES: Record<ButtonSize, string> = {
+  default: "h-10 px-4 py-2",
+  sm: "h-10 px-3.5",
+};
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    );
-  }
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant = "default", size = "default", type = "button", ...props }, ref) => (
+    <button
+      ref={ref}
+      type={type}
+      className={cn(BASE_CLASSES, VARIANT_CLASSES[variant], SIZE_CLASSES[size], className)}
+      {...props}
+    />
+  )
 );
 Button.displayName = "Button";
-
-export { Button, buttonVariants };

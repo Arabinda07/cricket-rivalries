@@ -4,8 +4,6 @@ import { X } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 
 const Sheet = SheetPrimitive.Root;
-const SheetTrigger = SheetPrimitive.Trigger;
-const SheetClose = SheetPrimitive.Close;
 const SheetPortal = SheetPrimitive.Portal;
 
 const SheetOverlay = React.forwardRef<
@@ -15,7 +13,7 @@ const SheetOverlay = React.forwardRef<
   <SheetPrimitive.Overlay
     ref={ref}
     className={cn(
-      "sheet-overlay fixed inset-0 z-50 bg-[#111315]/35 backdrop-blur-[2px]",
+      "sheet-overlay fixed inset-0 z-50 bg-[var(--overlay-backdrop)] backdrop-blur-[3px]",
       className
     )}
     {...props}
@@ -32,14 +30,14 @@ const SheetContent = React.forwardRef<
     <SheetPrimitive.Content
       ref={ref}
       className={cn(
-        "sheet-content fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-[560px] flex-col border-l border-[var(--border)] bg-[var(--card)] shadow-[0_16px_48px_rgba(17,19,21,0.16)] focus:outline-none",
+        "sheet-content fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-[560px] flex-col border-l border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-[var(--shadow-sheet)] focus:outline-none",
         className
       )}
       {...props}
     >
       {children}
       <SheetPrimitive.Close
-        className="absolute right-5 top-5 inline-flex h-10 w-10 items-center justify-center rounded-md text-[var(--muted-foreground)] transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)] active:scale-[0.96] cursor-pointer"
+        className="absolute right-4 top-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-md border border-transparent text-[var(--muted-foreground)] transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out-quint)] hover:bg-[var(--surface-hover)] hover:border-[var(--border)] hover:text-[var(--foreground)] active:scale-[0.96] cursor-pointer"
         aria-label="Close panel"
       >
         <X className="h-5 w-5" />
@@ -55,7 +53,7 @@ const SheetHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col gap-1.5 border-b border-[var(--border)] px-6 py-5 pr-16",
+      "sticky top-0 z-10 flex flex-col gap-1.5 border-b border-[var(--border)] bg-[var(--card)]/96 backdrop-blur-sm px-6 py-5 pr-16 sm:px-7",
       className
     )}
     {...props}
@@ -89,10 +87,6 @@ SheetDescription.displayName = SheetPrimitive.Description.displayName;
 
 export {
   Sheet,
-  SheetPortal,
-  SheetOverlay,
-  SheetTrigger,
-  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,

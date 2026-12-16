@@ -1,0 +1,20 @@
+# =============================================================================
+# TasteLab Project Styling Configuration — Franchise Circuit
+# =============================================================================
+# Single Source of Truth:
+#   DO NOT declare [tokens.light] or [tokens.dark] hex/color values here.
+#   TasteLab appends `css_files` directly after its built-in theme preamble,
+#   so loading `design-tokens.css` injects every nocturnal broadsheet surface,
+#   accent, chart, league, ownership, typography, radius, and motion token
+#   into every sandboxed sketch iframe without duplicating a single value.
+# =============================================================================
+
+port = 4179
+
+css_files = [
+  "design-tokens.css",
+]
+
+font_urls = [
+  "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&display=swap",
+]
