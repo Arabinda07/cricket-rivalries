@@ -40,9 +40,9 @@ function readTabFromHash(): AppTab {
  *     error
  */
 type OverviewState =
-  | { status: "loading"; requestSeq: number }
+  | { status: "loading"; requestSeq: number; isManualRetry: boolean }
   | { status: "ready"; data: OverviewPayload }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; lastSeq: number };
 
 type OverviewAction =
   | { type: "FETCH_OK"; data: OverviewPayload }
@@ -54,13 +54,59 @@ function overviewReducer(state: OverviewState, action: OverviewAction): Overview
     case "FETCH_OK":
       return { status: "ready", data: action.data };
     case "FETCH_ERR":
-      return { status: "error", message: action.message };
+      return {
+        status: "error",
+        message: action.message,
+        lastSeq: state.status === "loading" ? state.requestSeq : state.status === "error" ? state.lastSeq : 1,
+      };
     case "RETRY":
       return {
         status: "loading",
-        requestSeq: state.status === "loading" ? state.requestSeq + 1 : 1,
+        requestSeq:
+          state.status === "loading"
+            ? state.requestSeq + 1
+            : state.status === "error"
+              ? state.lastSeq + 1
+              : 1,
+        isManualRetry: true,
       };
   }
+}
+
+function isValidOverviewPayload(value: unknown): value is OverviewPayload {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Partial<OverviewPayload>;
+  return Boolean(
+    candidate.headlineStats &&
+      candidate.headlineStats.recent &&
+      candidate.headlineStats.allTime &&
+      candidate.audit &&
+      Array.isArray(candidate.cooldownTimeline)
+  );
+}
+
+async function fetchOverviewJson(
+  url: string,
+  signal: AbortSignal,
+  bypassCache: boolean
+): Promise<OverviewPayload> {
+  const res = await fetch(url, {
+    signal,
+    cache: bypassCache ? "no-store" : "default",
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) {
+    throw new Error(`${url} returned HTTP ${res.status}`);
+  }
+  const contentType = res.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) {
+    throw new Error(`${url} returned non-JSON content`);
+  }
+  const parsed: unknown = await res.json();
+  if (!isValidOverviewPayload(parsed)) {
+    throw new Error(`${url} returned an incomplete overview payload`);
+  }
+  return parsed;
 }
 
 /**
@@ -100,6 +146,7 @@ export default function App() {
   const [overviewState, dispatchOverview] = useReducer(overviewReducer, {
     status: "loading",
     requestSeq: 1,
+    isManualRetry: false,
   });
   const [drawer, dispatchDrawer] = useReducer(drawerReducer, { kind: "closed" });
   const [isScrolled, setIsScrolled] = useState(false);
@@ -127,29 +174,66 @@ export default function App() {
 
   const overviewLoadSeq =
     overviewState.status === "loading" ? overviewState.requestSeq : null;
+  const overviewManualRetry =
+    overviewState.status === "loading" ? overviewState.isManualRetry : false;
 
   useEffect(() => {
-    if (overviewState.status !== "loading") return;
+    if (overviewLoadSeq === null) return;
     const controller = new AbortController();
+    let cancelled = false;
 
-    fetch("/api/overview", { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load primary corpus");
-        return res.json() as Promise<OverviewPayload>;
-      })
-      .then((data) => {
-        dispatchOverview({ type: "FETCH_OK", data });
-      })
-      .catch((err: Error) => {
-        if (err.name === "AbortError") return;
-        dispatchOverview({
-          type: "FETCH_ERR",
-          message: "Unable to load the Cricsheet corpus overview.",
-        });
-      });
+    const loadWithFallback = async () => {
+      let lastReason = "Unable to reach the corpus endpoint.";
+      try {
+        const data = await fetchOverviewJson(
+          "/api/overview",
+          controller.signal,
+          overviewManualRetry
+        );
+        if (!cancelled) dispatchOverview({ type: "FETCH_OK", data });
+        return;
+      } catch (err) {
+        if ((err as Error).name === "AbortError" || cancelled) return;
+        lastReason = err instanceof Error ? err.message : lastReason;
+      }
 
-    return () => controller.abort();
-  }, [overviewLoadSeq]);
+      // One brief uncached retry for transient cold-start or proxy hiccups
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      if (cancelled || controller.signal.aborted) return;
+
+      try {
+        const data = await fetchOverviewJson("/api/overview", controller.signal, true);
+        if (!cancelled) dispatchOverview({ type: "FETCH_OK", data });
+        return;
+      } catch (err) {
+        if ((err as Error).name === "AbortError" || cancelled) return;
+        lastReason = err instanceof Error ? err.message : lastReason;
+      }
+
+      // Static fallback snapshot bundled in public/overview.json
+      try {
+        const fallback = await fetchOverviewJson("/overview.json", controller.signal, true);
+        if (!cancelled) dispatchOverview({ type: "FETCH_OK", data: fallback });
+        return;
+      } catch (err) {
+        if ((err as Error).name === "AbortError" || cancelled) return;
+        const fallbackReason = err instanceof Error ? err.message : "static fallback unavailable";
+        if (!cancelled) {
+          dispatchOverview({
+            type: "FETCH_ERR",
+            message: `Unable to load the Cricsheet corpus overview (${lastReason}; fallback: ${fallbackReason}).`,
+          });
+        }
+      }
+    };
+
+    void loadWithFallback();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [overviewLoadSeq, overviewManualRetry]);
 
   const overview = overviewState.status === "ready" ? overviewState.data : null;
 
@@ -368,7 +452,9 @@ export default function App() {
             </div>
           ) : overviewState.status === "error" ? (
             <div className="py-24 text-center space-y-4">
-              <p className="broadsheet-body text-[var(--signal-rose)]">{overviewState.message}</p>
+              <p className="broadsheet-body text-[var(--signal-rose)] max-w-xl mx-auto">
+                {overviewState.message}
+              </p>
               <Button
                 variant="outline"
                 size="sm"

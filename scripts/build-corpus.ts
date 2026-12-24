@@ -34,6 +34,8 @@ const CACHE_DIR = path.resolve(process.cwd(), ".cache/cricsheet");
 const DATA_DIR = path.resolve(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "corpus.sqlite");
 const OVERVIEW_PATH = path.join(DATA_DIR, "overview.json");
+const PUBLIC_DIR = path.resolve(process.cwd(), "public");
+const PUBLIC_OVERVIEW_PATH = path.join(PUBLIC_DIR, "overview.json");
 
 const BOWLER_DISMISSAL_KINDS = new Set([
   "bowled",
@@ -2294,12 +2296,15 @@ async function main() {
     familiarityRecent,
   };
 
-  fs.writeFileSync(OVERVIEW_PATH, JSON.stringify(overview));
+  const overviewJson = JSON.stringify(overview);
+  fs.writeFileSync(OVERVIEW_PATH, overviewJson);
+  fs.mkdirSync(PUBLIC_DIR, { recursive: true });
+  fs.writeFileSync(PUBLIC_OVERVIEW_PATH, overviewJson);
   const dbMb = (fs.statSync(DB_PATH).size / (1024 * 1024)).toFixed(2);
   const ovKb = (fs.statSync(OVERVIEW_PATH).size / 1024).toFixed(1);
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(
-    `[done] Built data/corpus.sqlite (${dbMb} MB, ${allPairsList.length.toLocaleString()} pairs) + data/overview.json (${ovKb} KB) in ${secs}s.`
+    `[done] Built data/corpus.sqlite (${dbMb} MB, ${allPairsList.length.toLocaleString()} pairs) + data/overview.json & public/overview.json (${ovKb} KB) in ${secs}s.`
   );
 }
 

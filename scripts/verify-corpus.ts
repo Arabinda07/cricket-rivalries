@@ -318,6 +318,9 @@ function main() {
   overview.audit.goldenChecksums = results;
   const serialized = JSON.stringify(overview);
   fs.writeFileSync(OVERVIEW_PATH, serialized);
+  const publicDir = path.resolve(process.cwd(), "public");
+  fs.mkdirSync(publicDir, { recursive: true });
+  fs.writeFileSync(path.join(publicDir, "overview.json"), serialized);
   const overviewKb = Math.round(Buffer.byteLength(serialized) / 1024);
 
   console.log(

@@ -19,6 +19,11 @@ const DATA_DIR = path.resolve(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "corpus.sqlite");
 const OVERVIEW_PATH = path.join(DATA_DIR, "overview.json");
 const DIST_DIR = path.resolve(process.cwd(), "dist");
+const OVERVIEW_CANDIDATE_PATHS = [
+  OVERVIEW_PATH,
+  path.resolve(process.cwd(), "public", "overview.json"),
+  path.join(DIST_DIR, "overview.json"),
+];
 
 const ALLOWED_LEAGUES = new Set<FranchiseLeagueCode>([
   "IPL",
@@ -70,11 +75,19 @@ function openDatabase(): DatabaseSync | null {
   return new DatabaseSync(DB_PATH, { readOnly: true });
 }
 
-function loadOverview(): OverviewPayload {
-  if (!fs.existsSync(OVERVIEW_PATH)) {
-    throw new Error("Overview payload not found. Run `npm run ingest` first.");
+function loadOverviewFromDisk(): OverviewPayload | null {
+  for (const candidate of OVERVIEW_CANDIDATE_PATHS) {
+    if (!fs.existsSync(candidate)) continue;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(candidate, "utf8")) as OverviewPayload;
+      if (parsed && parsed.headlineStats && parsed.audit) {
+        return parsed;
+      }
+    } catch (err) {
+      console.warn(`[server] Failed to parse overview snapshot at ${candidate}:`, err);
+    }
   }
-  return JSON.parse(fs.readFileSync(OVERVIEW_PATH, "utf8")) as OverviewPayload;
+  return null;
 }
 
 function mapPairRow(row: Record<string, unknown>, recent: boolean): PairSearchResultRow {
@@ -152,12 +165,29 @@ async function startServer() {
     console.warn("[server] data/corpus.sqlite not found at boot; /api/pairs/* will activate once ingested.");
   }
 
-  const cachedOverview = loadOverview();
+  let cachedOverview: OverviewPayload | null = loadOverviewFromDisk();
+  const getOverview = (): OverviewPayload | null => {
+    if (cachedOverview) return cachedOverview;
+    cachedOverview = loadOverviewFromDisk();
+    return cachedOverview;
+  };
+
+  if (!cachedOverview) {
+    console.warn("[server] No overview.json snapshot found at boot; /api/overview will retry on request.");
+  }
 
   // 1. Overview & analytical proofs payload
   app.get("/api/overview", (_req, res) => {
+    const overview = getOverview();
+    if (!overview) {
+      res.setHeader("Cache-Control", "no-store");
+      res.status(503).json({
+        error: "Overview snapshot is temporarily unavailable. Run `npm run ingest` to generate it.",
+      });
+      return;
+    }
     res.setHeader("Cache-Control", "public, max-age=300");
-    res.json(cachedOverview);
+    res.json(overview);
   });
 
   // 2. Full-corpus pair search (107,000+ indexed franchise pairs)
@@ -165,6 +195,7 @@ async function startServer() {
     try {
       const ctx = getDbContext();
       if (!ctx) {
+        res.setHeader("Cache-Control", "no-store");
         res.status(503).json({ error: "Corpus index is initializing. Please retry in a moment." });
         return;
       }
@@ -263,6 +294,7 @@ async function startServer() {
       res.setHeader("Cache-Control", "public, max-age=300");
       res.json(payload);
     } catch {
+      res.setHeader("Cache-Control", "no-store");
       res.status(500).json({ error: "Unable to query pair corpus." });
     }
   });
@@ -272,6 +304,7 @@ async function startServer() {
     try {
       const ctx = getDbContext();
       if (!ctx) {
+        res.setHeader("Cache-Control", "no-store");
         res.status(503).json({ error: "Corpus index is initializing. Please retry in a moment." });
         return;
       }
@@ -373,6 +406,7 @@ async function startServer() {
       res.setHeader("Cache-Control", "public, max-age=300");
       res.json(dossier);
     } catch {
+      res.setHeader("Cache-Control", "no-store");
       res.status(500).json({ error: "Unable to load matchup audit dossier." });
     }
   });
