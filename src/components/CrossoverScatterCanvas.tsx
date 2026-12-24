@@ -510,8 +510,8 @@ export function CrossoverScatterCanvas({
     ctx.textAlign = "left";
     ctx.fillText(
       formatMode === "t20"
-        ? `Met in both Franchise T20 & T20I (${bothPairs.length} plotted pairs)`
-        : `Met in both Franchise & International (${bothPairs.length} plotted pairs)`,
+        ? `Met in both Franchise T20 and T20I (${bothPairs.length} plotted pairs)`
+        : `Met in both Franchise and International (${bothPairs.length} plotted pairs)`,
       mainLeft + 2,
       padTop - 22
     );
@@ -973,7 +973,7 @@ export function CrossoverScatterCanvas({
             </p>
             <div className="mt-1.5 flex items-center justify-between broadsheet-caption font-data text-[var(--muted-foreground)] border-t border-[var(--border)]/70 pt-1.5">
               <span>
-                SR {hoveredDot.point.rawSr.toFixed(0)}, {hoveredDot.point.dismissals}W,{" "}
+                SR {hoveredDot.point.rawSr.toFixed(1)}, {hoveredDot.point.dismissals}W,{" "}
                 {hoveredDot.point.effectiveLeagues.toFixed(2)} lg
               </span>
               <span className="font-sans text-[var(--primary)] font-medium">

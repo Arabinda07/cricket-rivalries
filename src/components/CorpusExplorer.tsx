@@ -471,7 +471,13 @@ export function CorpusExplorer({
                 <tr className="border-b border-[var(--border)] bg-[var(--secondary)]/65 text-[var(--muted-foreground)]">
                   <th className="py-2.5 px-4 font-medium">Batter vs. Bowler</th>
                   <th className="py-2.5 px-3 font-medium text-right">Franchise</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Intl (Test/ODI/T20I)</th>
+                  <th
+                    className="py-2.5 px-3 font-medium text-right"
+                    title="Combined international balls across Tests, ODIs, and T20Is"
+                  >
+                    All intl
+                  </th>
+                  <th className="py-2.5 px-2.5 font-medium text-right">T20I</th>
                   <th className="py-2.5 px-3 font-medium text-right">Franchise share</th>
                   <th
                     className="py-2.5 px-3 font-medium text-right"
@@ -479,14 +485,19 @@ export function CorpusExplorer({
                   >
                     Leagues spread
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">12-month flips</th>
+                  <th className="py-2.5 px-2.5 font-medium text-right">12m flips</th>
                   <th
                     className="py-2.5 px-3 font-medium text-right"
                     title="Runs per 100 balls above or below league and innings-phase average"
                   >
                     Runs vs. avg
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">Strike rate · Wkts</th>
+                  <th className="py-2.5 px-2.5 font-medium text-right" title="Franchise strike rate">
+                    SR
+                  </th>
+                  <th className="py-2.5 px-2.5 font-medium text-right" title="Franchise dismissals">
+                    Wkts
+                  </th>
                   <th className="py-2.5 px-4 font-medium">Leagues</th>
                 </tr>
               </thead>
@@ -530,13 +541,15 @@ export function CorpusExplorer({
                         )}
                       </td>
 
-                      <td className="py-3 px-3 text-right font-data text-[var(--muted-foreground)] whitespace-nowrap">
+                      <td
+                        className="py-3 px-3 text-right font-data text-[var(--muted-foreground)] whitespace-nowrap"
+                        title={`Test: ${row.intlTestBalls}B, ODI: ${row.intlOdiBalls}B, T20I: ${row.intlT20IBalls}B`}
+                      >
                         {row.intlBalls}B
-                        {row.intlBalls > 0 && (
-                          <span className="block broadsheet-caption">
-                            {row.intlTestBalls}/{row.intlOdiBalls}/{row.intlT20IBalls}
-                          </span>
-                        )}
+                      </td>
+
+                      <td className="py-3 px-2.5 text-right font-data text-[var(--muted-foreground)] whitespace-nowrap">
+                        {row.intlT20IBalls}B
                       </td>
 
                       <td className="py-3 px-3 text-right font-data whitespace-nowrap">
@@ -548,7 +561,7 @@ export function CorpusExplorer({
                                 : "text-[var(--muted-foreground)]"
                             }
                           >
-                            {row.franchiseSharePct.toFixed(0)}%
+                            {row.franchiseSharePct.toFixed(1)}%
                           </span>
                           <div className="w-16 h-1.5 rounded-full bg-[var(--chart-slate-track)] overflow-hidden">
                             <div
@@ -625,8 +638,12 @@ export function CorpusExplorer({
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 text-right font-data text-[var(--foreground)] whitespace-nowrap">
-                        {row.rawSr.toFixed(1)} · {row.franchiseDismissals}W
+                      <td className="py-3 px-2.5 text-right font-data text-[var(--foreground)] whitespace-nowrap">
+                        {row.rawSr.toFixed(1)}
+                      </td>
+
+                      <td className="py-3 px-2.5 text-right font-data text-[var(--muted-foreground)] whitespace-nowrap">
+                        {row.franchiseDismissals}
                       </td>
 
                       <td className="py-3 px-4 whitespace-nowrap">

@@ -349,3 +349,71 @@
     animation: sheet-overlay-out 120ms ease-out forwards;
   }
 }
+
+/* Print stylesheet (Butterick 4.2 & 6.3: pure black ink on white paper,
+   unbreakable headings, no heading hyphenation, clean vector PDF export) */
+@media print {
+  @page {
+    margin: 1in;
+  }
+
+  :root,
+  html,
+  body {
+    background: var(--print-bg) !important;
+    color: var(--print-ink) !important;
+    font-size: 10.5pt;
+    line-height: 1.35;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: var(--print-border) !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--print-ink) !important;
+    break-after: avoid;
+    page-break-after: avoid;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    hyphens: none;
+  }
+
+  p,
+  li,
+  td,
+  th {
+    color: var(--print-ink) !important;
+    orphans: 3;
+    widows: 3;
+  }
+
+  table,
+  tr,
+  figure,
+  svg,
+  canvas {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  header,
+  footer button,
+  [role="tablist"],
+  [role="radiogroup"] {
+    display: none !important;
+  }
+}

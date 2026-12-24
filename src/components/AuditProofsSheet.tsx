@@ -42,7 +42,7 @@ export function AuditProofsSheet({
         <SheetHeader className="text-left space-y-3">
           <div className="space-y-1.5">
             <SheetTitle className="broadsheet-heading text-[var(--foreground)]">
-              External verification, invariants &amp; Cricsheet coverage
+              External verification, invariants, and Cricsheet coverage
             </SheetTitle>
             <SheetDescription className="broadsheet-sm text-[var(--muted-foreground)] tabular-nums">
               Built directly from {audit.totalMatchesIngested.toLocaleString()}&nbsp;raw Cricsheet match JSON files ({audit.totalLegalDeliveries.toLocaleString()}&nbsp;legal deliveries across 11&nbsp;Men&rsquo;s franchise leagues and 3&nbsp;international formats).
@@ -96,7 +96,9 @@ export function AuditProofsSheet({
                     <tr className="border-b border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)]">
                       <th className="py-2.5 px-3 font-medium">Benchmark matchup</th>
                       <th className="py-2.5 px-2.5 font-medium">Scope</th>
-                      <th className="py-2.5 px-2.5 font-medium text-right">Computed (B/R/W)</th>
+                      <th className="py-2.5 px-2 font-medium text-right">Balls</th>
+                      <th className="py-2.5 px-2 font-medium text-right">Runs</th>
+                      <th className="py-2.5 px-2 font-medium text-right">Wkts</th>
                       <th className="py-2.5 px-2.5 font-medium text-right">Drift</th>
                       <th className="py-2.5 px-3 font-medium text-right">Status</th>
                     </tr>
@@ -113,8 +115,14 @@ export function AuditProofsSheet({
                         <td className="py-2.5 px-2.5 text-[var(--muted-foreground)]">
                           {chk.scope}
                         </td>
-                        <td className="py-2.5 px-2.5 text-right font-data text-[var(--foreground)] whitespace-nowrap">
-                          {chk.computedBalls} / {chk.computedRuns} / {chk.computedDismissals}
+                        <td className="py-2.5 px-2 text-right font-data text-[var(--foreground)] whitespace-nowrap">
+                          {chk.computedBalls}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-data text-[var(--foreground)] whitespace-nowrap">
+                          {chk.computedRuns}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-data text-[var(--foreground)] whitespace-nowrap">
+                          {chk.computedDismissals}
                         </td>
                         <td className="py-2.5 px-2.5 text-right font-data text-[var(--muted-foreground)] whitespace-nowrap">
                           {chk.ballDrift >= 0
@@ -258,7 +266,7 @@ export function AuditProofsSheet({
 
               <div>
                 <h3 className="broadsheet-subhead text-[var(--foreground)] mb-2">
-                  Known Cricsheet coverage gaps &amp; quarantined leagues
+                  Known Cricsheet coverage gaps and quarantined leagues
                 </h3>
                 <div className="divide-y divide-[var(--border)] border border-[var(--border)] rounded-md overflow-hidden bg-[var(--secondary)]/45">
                   {audit.quarantinedNonCricsheet.map((q) => (

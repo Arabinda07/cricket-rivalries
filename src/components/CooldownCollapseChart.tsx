@@ -144,7 +144,7 @@ export function CooldownCollapseChart({
         >
           <TabsList aria-label="Switch timeline metric">
             <TabsTrigger value="rematches">Cross-league rematches</TabsTrigger>
-            <TabsTrigger value="share">T20 volume &amp; share</TabsTrigger>
+            <TabsTrigger value="share">T20 volume and share</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>

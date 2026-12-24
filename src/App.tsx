@@ -21,7 +21,7 @@ type AppTab = "proof" | "rivals" | "lookup";
 
 const NAV_TABS: { id: AppTab; label: string }[] = [
   { id: "proof", label: "The Proof" },
-  { id: "rivals", label: "Rivals & Teammates" },
+  { id: "rivals", label: "Rivals and Teammates" },
   { id: "lookup", label: "Matchup Lookup" },
 ];
 
@@ -393,7 +393,7 @@ export default function App() {
                 onClick={() => dispatchDrawer({ type: "OPEN_AUDIT" })}
                 disabled={!overview}
               >
-                Audit &amp; proofs
+                Audit and proofs
               </Button>
             </div>
           </div>
@@ -523,7 +523,7 @@ export default function App() {
                           </p>
                           <p className="broadsheet-sm text-[var(--muted-foreground)] mt-2.5">
                             {headline.bothT20FranchiseDominated.toLocaleString()} of{" "}
-                            {headline.bothT20Pairs.toLocaleString()}&nbsp;pairs (≥12B&nbsp;fr. &amp; &gt;0B&nbsp;T20I)
+                            {headline.bothT20Pairs.toLocaleString()}&nbsp;pairs (≥12B&nbsp;fr., &gt;0B&nbsp;T20I)
                           </p>
                         </div>
 
@@ -555,7 +555,7 @@ export default function App() {
 
                           <div className="p-6 bg-[var(--card)] flex flex-col justify-between">
                             <p className="broadsheet-sm text-[var(--muted-foreground)]">
-                              Flipped rivals &amp; teammates (≤12m)
+                              Flipped rivals and teammates (≤12m)
                             </p>
                             <p className="broadsheet-kpi text-[var(--foreground)] mt-2.5">
                               {headline.pairsWith12mFlip.toLocaleString()}
@@ -599,7 +599,7 @@ export default function App() {
                           <div>
                             <div className="flex items-center justify-between gap-3">
                               <h3 className="broadsheet-card-title text-[var(--foreground)]">
-                                Rivals &amp; Teammates
+                                Rivals and Teammates
                               </h3>
                               <ArrowUpRight className="h-4 w-4 text-[var(--muted-foreground)] group-hover:text-[var(--primary)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                             </div>
@@ -698,7 +698,7 @@ export default function App() {
               </p>
               <p className="broadsheet-sm text-[var(--muted-foreground)] mt-1.5 tabular-nums">
                 {overview
-                  ? `${overview.audit.totalFranchiseMatches.toLocaleString()} franchise matches + ${overview.audit.totalInternationalMatches.toLocaleString()} international matches · ${overview.audit.goldenChecksums.filter((c) => c.status === "pass").length}/${overview.audit.goldenChecksums.length} golden checksums & ${overview.audit.invariants.filter((i) => i.passed).length}/${overview.audit.invariants.length} invariants passed`
+                  ? `${overview.audit.totalFranchiseMatches.toLocaleString()} franchise matches + ${overview.audit.totalInternationalMatches.toLocaleString()} international matches · ${overview.audit.goldenChecksums.filter((c) => c.status === "pass").length}/${overview.audit.goldenChecksums.length} golden checksums and ${overview.audit.invariants.filter((i) => i.passed).length}/${overview.audit.invariants.length} invariants passed`
                   : "11\u00a0Men’s franchise leagues plus Men’s Tests, ODIs, and T20Is"}
               </p>
             </div>
@@ -709,7 +709,7 @@ export default function App() {
               disabled={!overview}
               className="self-start md:self-auto"
             >
-              Inspect data &amp; checksums
+              Inspect data and checksums
             </Button>
           </div>
 

@@ -229,4 +229,12 @@
   --duration-sheet-in: 200ms;
   --duration-sheet-out: 160ms;
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ------------------------------------------------------------------------
+     13. Print Tokens (Pure Black Ink on White Paper per Butterick 4.2)
+     ------------------------------------------------------------------------ */
+  --print-bg: #ffffff;
+  --print-ink: #000000;
+  --print-muted: #22211e;
+  --print-border: #cccccc;
 }

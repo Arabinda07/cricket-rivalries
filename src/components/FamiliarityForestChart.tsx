@@ -219,8 +219,8 @@ export function FamiliarityForestChart({
               fontFamily={CHART_FONTS.sans}
             >
               {metric === "rax"
-                ? "Runs above/below phase & league expectation per 100 balls (0 = no effect)"
-                : "Wickets above/below phase & league expectation per 100 balls (0 = no effect)"}
+                ? "Runs above/below phase and league expectation per 100 balls (0 = no effect)"
+                : "Wickets above/below phase and league expectation per 100 balls (0 = no effect)"}
             </text>
 
             {/* Forest Plot Rows */}

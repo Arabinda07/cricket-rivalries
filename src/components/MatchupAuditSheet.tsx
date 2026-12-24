@@ -410,8 +410,8 @@ export function MatchupAuditSheet({
                                           }}
                                         />
                                       </div>
-                                      <span className="font-data broadsheet-caption text-[var(--muted-foreground)] w-10 text-right">
-                                        {sharePct.toFixed(0)}%
+                                      <span className="font-data broadsheet-caption text-[var(--muted-foreground)] w-12 text-right">
+                                        {sharePct.toFixed(1)}%
                                       </span>
                                     </div>
                                   </td>
@@ -530,10 +530,14 @@ export function MatchupAuditSheet({
                       <thead className="sticky top-0 bg-[var(--secondary)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
                         <tr>
                           <th className="py-2.5 px-3 font-medium">Date</th>
-                          <th className="py-2.5 px-2.5 font-medium">League</th>
-                          <th className="py-2.5 px-2.5 font-medium">Teams / Role</th>
-                          <th className="py-2.5 px-2.5 font-medium text-right">Balls / Runs / Wkts</th>
-                          <th className="py-2.5 px-2.5 font-medium text-right">Wides / NB / SO</th>
+                          <th className="py-2.5 px-2 font-medium">League</th>
+                          <th className="py-2.5 px-2 font-medium">Teams / Role</th>
+                          <th className="py-2.5 px-2 font-medium text-right">Balls</th>
+                          <th className="py-2.5 px-2 font-medium text-right">Runs</th>
+                          <th className="py-2.5 px-2 font-medium text-right">Wkts</th>
+                          <th className="py-2.5 px-1.5 font-medium text-right" title="Wides">Wd</th>
+                          <th className="py-2.5 px-1.5 font-medium text-right" title="No-balls">NB</th>
+                          <th className="py-2.5 px-1.5 font-medium text-right" title="Super Over balls">SO</th>
                           <th className="py-2.5 px-3 font-medium text-right">Match ID</th>
                         </tr>
                       </thead>
@@ -548,10 +552,10 @@ export function MatchupAuditSheet({
                               <td className="py-2.5 px-3 whitespace-nowrap font-data text-[var(--foreground)]">
                                 {r.date}
                               </td>
-                              <td className="py-2.5 px-2.5 whitespace-nowrap font-medium text-[var(--foreground)]">
+                              <td className="py-2.5 px-2 whitespace-nowrap font-medium text-[var(--foreground)]">
                                 {r.competition}
                               </td>
-                              <td className="py-2.5 px-2.5 text-[var(--muted-foreground)]">
+                              <td className="py-2.5 px-2 text-[var(--muted-foreground)]">
                                 {r.role === "teammate" ? (
                                   <span className="text-[var(--primary)] font-medium">
                                     Teammates · {r.batterTeam}
@@ -563,15 +567,23 @@ export function MatchupAuditSheet({
                                   </span>
                                 )}
                               </td>
-                              <td className="py-2.5 px-2.5 text-right whitespace-nowrap font-data font-semibold text-[var(--foreground)]">
-                                {r.role === "teammate"
-                                  ? "—"
-                                  : `${r.legalBalls} / ${r.batterRuns} / ${r.dismissals}`}
+                              <td className="py-2.5 px-2 text-right whitespace-nowrap font-data font-semibold text-[var(--foreground)]">
+                                {r.role === "teammate" ? "—" : r.legalBalls}
                               </td>
-                              <td className="py-2.5 px-2.5 text-right whitespace-nowrap font-data text-[var(--muted-foreground)]">
-                                {r.role === "teammate"
-                                  ? "—"
-                                  : `${r.wides} / ${r.noballs} / ${r.superOverBalls}`}
+                              <td className="py-2.5 px-2 text-right whitespace-nowrap font-data text-[var(--foreground)]">
+                                {r.role === "teammate" ? "—" : r.batterRuns}
+                              </td>
+                              <td className="py-2.5 px-2 text-right whitespace-nowrap font-data font-semibold text-[var(--foreground)]">
+                                {r.role === "teammate" ? "—" : r.dismissals}
+                              </td>
+                              <td className="py-2.5 px-1.5 text-right whitespace-nowrap font-data text-[var(--muted-foreground)]">
+                                {r.role === "teammate" ? "—" : r.wides}
+                              </td>
+                              <td className="py-2.5 px-1.5 text-right whitespace-nowrap font-data text-[var(--muted-foreground)]">
+                                {r.role === "teammate" ? "—" : r.noballs}
+                              </td>
+                              <td className="py-2.5 px-1.5 text-right whitespace-nowrap font-data text-[var(--muted-foreground)]">
+                                {r.role === "teammate" ? "—" : r.superOverBalls}
                               </td>
                               <td className="py-2.5 px-3 text-right whitespace-nowrap font-data">
                                 {scorecardUrl ? (
