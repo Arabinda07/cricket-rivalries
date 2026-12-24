@@ -45,7 +45,8 @@ export const CHART_THEME = {
 
 export const CHART_FONTS = {
   sans: "var(--font-sans)",
-  mono: "var(--font-mono)",
+  /** Proportional tabular lining figures (IBM Plex Sans native fixed-width 0–9) for chart axes & annotations. */
+  mono: "var(--font-sans)",
   display: "var(--font-display)",
 } as const;
 
@@ -119,8 +120,10 @@ export function effectiveLeagueColor(eff: number): string {
 }
 
 export function formatSigned(val: number, decimals = 1): string {
-  const fixed = val.toFixed(decimals);
-  return val > 0 ? `+${fixed}` : fixed;
+  const fixed = Math.abs(val).toFixed(decimals);
+  if (val > 0) return `+${fixed}`;
+  if (val < 0) return `−${fixed}`;
+  return fixed;
 }
 
 export function espcricinfoMatchUrl(matchId: string): string | null {

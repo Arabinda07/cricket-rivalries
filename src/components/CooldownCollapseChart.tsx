@@ -124,15 +124,15 @@ export function CooldownCollapseChart({
   return (
     <section className="py-14 md:py-16 border-b border-[var(--border)]">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6">
-        <div className="max-w-2xl">
+        <div className="measure-prose">
           <h2 className="broadsheet-heading text-[var(--foreground)]">
             {mode === "rematches"
-              ? "Cross-league rematches surged 87x while annual waits stayed flat"
+              ? "Cross-league rematches surged 87× while annual waits stayed flat"
               : "Cross-national franchise volume versus T20 Internationals"}
           </h2>
           <p className="broadsheet-body text-[var(--muted-foreground)] mt-2">
             {mode === "rematches"
-              ? "Single-league rivalries still wait roughly a full year (~357 days) to meet again. What actually changed is volume: rematches across different leagues jumped from 21 in 2011 to 1,830 in 2025, repeating every 169 to 237 days."
+              ? "Single-league rivalries still wait roughly a full year (~357\u00a0days) to meet again. What actually changed is volume: rematches across different leagues jumped from 21 in\u00a02011 to 1,830 in\u00a02025, repeating every 169 to 237\u00a0days."
               : "Comparing cross-national franchise deliveries directly against T20I deliveries between players on the franchise circuit each calendar year, paired with the franchise share curve below."}
           </p>
         </div>
@@ -179,7 +179,7 @@ export function CooldownCollapseChart({
             </span>
           )}
 
-          <div className="flex flex-wrap items-center gap-4 text-[var(--muted-foreground)] text-[12px]">
+          <div className="flex flex-wrap items-center gap-4 text-[var(--muted-foreground)] broadsheet-caption">
             {mode === "rematches" ? (
               <>
                 <span className="inline-flex items-center gap-1.5">
@@ -250,8 +250,9 @@ export function CooldownCollapseChart({
                   x={modernBandX + 6}
                   y={topPanelTop + 10}
                   fill={CHART_THEME.emerald}
-                  fontSize="10.5"
+                  fontSize="11"
                   fontWeight="600"
+                  letterSpacing="0.06em"
                   fontFamily={CHART_FONTS.sans}
                   opacity={0.9}
                 >
@@ -498,7 +499,7 @@ export function CooldownCollapseChart({
                   y={yDays(timeline[timeline.length - 1]?.medianCooldownDays ?? 356) - 7}
                   textAnchor="end"
                   fill={CHART_THEME.muted}
-                  fontSize="10.5"
+                  fontSize="11"
                   fontWeight="600"
                   fontFamily={CHART_FONTS.sans}
                 >
@@ -509,7 +510,7 @@ export function CooldownCollapseChart({
                   y={yDays(timeline[timeline.length - 1]?.crossLeagueMedianDays ?? 218) + 15}
                   textAnchor="end"
                   fill={CHART_THEME.emerald}
-                  fontSize="10.5"
+                  fontSize="11"
                   fontWeight="600"
                   fontFamily={CHART_FONTS.sans}
                 >
@@ -565,7 +566,7 @@ export function CooldownCollapseChart({
                   x={padLeft + 6}
                   y={yShare(50) - 5}
                   fill={CHART_THEME.amber}
-                  fontSize="10.5"
+                  fontSize="11"
                   fontWeight="600"
                   fontFamily={CHART_FONTS.sans}
                   opacity={0.85}

@@ -187,7 +187,7 @@ function PermutationDotChart({
   return (
     <div className="p-6 bg-[var(--card)] flex flex-col">
       <div className="pb-4 border-b border-[var(--border)]">
-        <h3 className="broadsheet-body font-semibold text-[var(--foreground)]">
+        <h3 className="broadsheet-subhead text-[var(--foreground)]">
           {title}
         </h3>
         <p className="broadsheet-sm text-[var(--muted-foreground)] mt-1">
@@ -220,7 +220,7 @@ function PermutationDotChart({
                   y={height - 8}
                   textAnchor="middle"
                   fill={CHART_THEME.muted}
-                  fontSize="11"
+                  fontSize="11.5"
                   fontFamily={CHART_FONTS.mono}
                 >
                   {t}%
@@ -329,10 +329,10 @@ function PermutationDotChart({
                   textAnchor="end"
                   fill={lift >= 1.5 ? r.color : CHART_THEME.muted}
                   fontSize="12.5"
-                  fontWeight="700"
+                  fontWeight="600"
                   fontFamily={CHART_FONTS.mono}
                 >
-                  {lift.toFixed(2)}x
+                  {lift.toFixed(2)}×
                 </text>
               </g>
             );
@@ -616,22 +616,22 @@ export function SyndicateProofPanel({
             <h2 className="broadsheet-tab-title text-[var(--foreground)]">
               Do multi-league ownership groups manufacture rivals or turn them into teammates?
             </h2>
-            <p className="broadsheet-body text-[var(--muted-foreground)] mt-3.5 max-w-[64ch] tabular-nums">
-              Both. Across {totalTestedPairs.toLocaleString()} active player co-appearance pairs (2021–2026) tested against {permutationTrials.toLocaleString()} randomized roster shuffles that hold each player&apos;s travel volume constant, rival owner groups (such as Mumbai Indians vs. Knight Riders) double multi-league rematches while same-owner groups more than triple teammate reunions.
+            <p className="broadsheet-body text-[var(--muted-foreground)] mt-3.5 measure-prose tabular-nums">
+              Both. Across {totalTestedPairs.toLocaleString()}&nbsp;active player co-appearance pairs (2021–2026) tested against {permutationTrials.toLocaleString()}&nbsp;randomized roster shuffles that hold each player&rsquo;s travel volume constant, rival owner groups (such as Mumbai Indians vs. Knight Riders) double multi-league rematches while same-owner groups more than triple teammate reunions.
             </p>
           </div>
           <div className="lg:col-span-5 flex lg:justify-end">
             <p className="broadsheet-sm text-[var(--muted-foreground)] lg:text-right tabular-nums">
-              Fixed cohort · 2021–2026 permutation test
+              Fixed cohort (2021 to 2026 permutation test)
               <span className="block text-[var(--foreground)]/80 mt-0.5">
-                {permutationTrials.toLocaleString()} stratified roster shuffles
+                {permutationTrials.toLocaleString()}&nbsp;stratified roster shuffles
               </span>
             </p>
           </div>
         </div>
 
         {/* Shared Calibration Legend */}
-        <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-[var(--muted-foreground)]">
+        <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 broadsheet-caption text-[var(--muted-foreground)]">
           <span className="inline-flex items-center gap-2">
             <span className="inline-block h-3 w-5 rounded-[2px] bg-[var(--chart-ci-band)] border border-[var(--chart-neutral)]" />
             95% random-roster shuffle band
@@ -657,7 +657,7 @@ export function SyndicateProofPanel({
 
           <PermutationDotChart
             title="Shared a dressing room across 2+ leagues (or flipped ≤12m)"
-            subtitle="Scale: 0% to 35% (wider axis) · Same-owner reunions hit 3.62x random chance"
+            subtitle="Scale: 0% to 35% (wider axis) · Same-owner reunions hit 3.62× random chance"
             rows={cooptRows}
             domainMax={35}
             ticks={[0, 10, 20, 30, 35]}
@@ -756,12 +756,12 @@ export function SyndicateProofPanel({
 
       {/* SECTION 2: De-cluttered Tournament-Stint Rival <-> Teammate Timeline */}
       <section className="py-14 md:py-16">
-        <div className="max-w-3xl pb-6">
-          <h3 className="broadsheet-heading text-[var(--foreground)]">
+        <div className="max-w-2xl pb-6">
+          <h2 className="broadsheet-heading text-[var(--foreground)]">
             Rivals in April, teammates in September: exact match-by-match flips
-          </h3>
-          <p className="broadsheet-body text-[var(--muted-foreground)] mt-2">
-            Built directly from Cricsheet playing-XI records across all 11 leagues. Contiguous matches in the same league are grouped into tournament stints (badges show match counts) so dense careers stay legible; curved amber arcs mark role flips inside 12 months.
+          </h2>
+          <p className="broadsheet-body text-[var(--muted-foreground)] measure-prose mt-2">
+            Built directly from Cricsheet playing-XI records across all 11&nbsp;leagues. Contiguous matches in the same league are grouped into tournament stints (badges show match counts) so dense careers stay legible; curved amber arcs mark role flips inside 12&nbsp;months.
           </p>
         </div>
 
@@ -823,20 +823,19 @@ export function SyndicateProofPanel({
             {/* Header Summary & Dynamic League Legend */}
             <div className="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--secondary)] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="broadsheet-sm tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 broadsheet-sm tabular-nums">
                   <span className="font-semibold text-[var(--foreground)]">
                     {activeSpotlight.batterName} ({activeSpotlight.batterCountry}) vs.{" "}
                     {activeSpotlight.bowlerName} ({activeSpotlight.bowlerCountry})
                   </span>
-                  <span className="text-[var(--muted-foreground)] ml-2">
-                    · {activeSpotlight.roleFlips12m} flips inside 12 months
+                  <span className="text-[var(--muted-foreground)]">
+                    {activeSpotlight.roleFlips12m} flips inside 12 months
                     {activeSpotlight.shortestFlipDays !== null
                       ? ` (fastest turnaround: ${activeSpotlight.shortestFlipDays} days)`
                       : ""}
-                    {" · "}
-                    {activeSpotlight.teammateMatches} teammate /{" "}
-                    {activeSpotlight.opponentMatches} opponent matches ·{" "}
-                    {activeSpotlight.franchiseBalls}B faced
+                  </span>
+                  <span className="text-[var(--muted-foreground)]">
+                    {activeSpotlight.teammateMatches} teammate / {activeSpotlight.opponentMatches} opponent matches, {activeSpotlight.franchiseBalls}B faced
                   </span>
                 </div>
 
@@ -849,15 +848,15 @@ export function SyndicateProofPanel({
                       "2008-2026"
                     )
                   }
-                  className="inline-flex items-center gap-1 broadsheet-sm font-semibold text-[var(--primary)] hover:underline whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1 broadsheet-sm font-semibold text-[var(--primary)] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Open full Match-ID receipt
-                  <ArrowUpRight className="h-4 w-4" />
+                  Open receipt
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
               {timelineData.leaguesPresent.length > 0 && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]/70">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 broadsheet-caption text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]/70">
                   <span className="font-medium text-[var(--foreground)]">
                     Stint colors (by league):
                   </span>
@@ -886,7 +885,7 @@ export function SyndicateProofPanel({
                   <div className="h-2 w-full rounded-full bg-[var(--secondary)] loading-shimmer" />
                   <div className="h-2 w-4/5 mx-auto rounded-full bg-[var(--secondary)] loading-shimmer" />
                   <p className="broadsheet-sm text-[var(--muted-foreground)] pt-1">
-                    Loading match-by-match playing-XI timeline...
+                    Loading match-by-match playing-XI timeline…
                   </p>
                 </div>
               ) : timelineState.status === "error" ? (
@@ -943,7 +942,8 @@ export function SyndicateProofPanel({
                     y={yTeammate - 4}
                     fill={CHART_THEME.emerald}
                     fontSize="11.5"
-                    fontWeight="700"
+                    fontWeight="600"
+                    letterSpacing="0.06em"
                     fontFamily={CHART_FONTS.sans}
                   >
                     TEAMMATES
@@ -952,7 +952,7 @@ export function SyndicateProofPanel({
                     x={12}
                     y={yTeammate + 11}
                     fill={CHART_THEME.muted}
-                    fontSize="10.5"
+                    fontSize="11"
                     fontFamily={CHART_FONTS.mono}
                   >
                     {activeSpotlight.teammateMatches} matches
@@ -963,7 +963,8 @@ export function SyndicateProofPanel({
                     y={yOpponent - 4}
                     fill={CHART_THEME.ink}
                     fontSize="11.5"
-                    fontWeight="700"
+                    fontWeight="600"
+                    letterSpacing="0.06em"
                     fontFamily={CHART_FONTS.sans}
                   >
                     OPPONENTS
@@ -972,7 +973,7 @@ export function SyndicateProofPanel({
                     x={12}
                     y={yOpponent + 11}
                     fill={CHART_THEME.muted}
-                    fontSize="10.5"
+                    fontSize="11"
                     fontFamily={CHART_FONTS.mono}
                   >
                     {activeSpotlight.opponentMatches} matches
@@ -1038,8 +1039,8 @@ export function SyndicateProofPanel({
                               y={cy + 3.5}
                               textAnchor="middle"
                               fill={CHART_THEME.amber}
-                              fontSize="10.5"
-                              fontWeight="700"
+                              fontSize="11"
+                              fontWeight="600"
                               fontFamily={CHART_FONTS.mono}
                             >
                               {flip.gapDays}d flip
@@ -1118,8 +1119,8 @@ export function SyndicateProofPanel({
                             y={cy + 3.5}
                             textAnchor="middle"
                             fill={CHART_THEME.dotStroke}
-                            fontSize="10"
-                            fontWeight="700"
+                            fontSize="11"
+                            fontWeight="600"
                             fontFamily={CHART_FONTS.mono}
                             pointerEvents="none"
                           >
@@ -1137,13 +1138,12 @@ export function SyndicateProofPanel({
             <div className="px-5 py-3 border-t border-[var(--border)] bg-[var(--secondary)]/65 broadsheet-sm tabular-nums min-h-[48px] flex flex-wrap items-center justify-between gap-3">
               {inspectedStint ? (
                 <>
-                  <span className="text-[var(--foreground)]">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[var(--foreground)]">
                     <strong className="font-data">
                       {inspectedStint.startDate === inspectedStint.endDate
                         ? inspectedStint.startDate
                         : `${inspectedStint.startDate} → ${inspectedStint.endDate}`}
-                    </strong>{" "}
-                    ·{" "}
+                    </strong>
                     <span
                       className="font-semibold"
                       style={{
@@ -1153,8 +1153,7 @@ export function SyndicateProofPanel({
                       }}
                     >
                       {inspectedStint.competition}
-                    </span>{" "}
-                    ·{" "}
+                    </span>
                     {inspectedStint.role === "teammate" ? (
                       <span className="text-[var(--primary)] font-semibold">
                         Teammates for {inspectedStint.batterTeam} (
@@ -1167,25 +1166,25 @@ export function SyndicateProofPanel({
                         {inspectedStint.matches.length}{" "}
                         {inspectedStint.matches.length === 1 ? "match" : "matches"}
                         {inspectedStint.totalBalls > 0
-                          ? ` · ${inspectedStint.totalBalls}B, ${inspectedStint.totalRuns}R, ${inspectedStint.totalDismissals}W`
+                          ? `, ${inspectedStint.totalBalls}B, ${inspectedStint.totalRuns}R, ${inspectedStint.totalDismissals}W`
                           : ""}
                         )
                       </span>
                     )}
-                    <span className="text-[var(--muted-foreground)] font-data ml-2">
-                      · Match #{inspectedStint.matches[0].matchId}
+                    <span className="text-[var(--muted-foreground)] font-data">
+                      Match&nbsp;#{inspectedStint.matches[0].matchId}
                       {inspectedStint.matches.length > 1
                         ? ` (+${inspectedStint.matches.length - 1} more)`
                         : ""}
                     </span>
-                  </span>
+                  </div>
                   {pinnedStintId === inspectedStint.id && (
                     <button
                       type="button"
                       onClick={() =>
                         dispatch({ type: "TOGGLE_PIN", stintId: inspectedStint.id })
                       }
-                      className="text-[12px] text-[var(--primary)] hover:underline cursor-pointer shrink-0"
+                      className="broadsheet-caption text-[var(--primary)] hover:underline cursor-pointer shrink-0"
                     >
                       Unpin stint
                     </button>
@@ -1193,7 +1192,7 @@ export function SyndicateProofPanel({
                 </>
               ) : (
                 <span className="text-[var(--muted-foreground)]">
-                  Hover any tournament stint to inspect exact dates, league, jersey swap, and delivery tally—or click a stint to pin it. Curved amber arcs mark role flips inside 12 months.
+                  Hover any tournament stint to inspect exact dates, league, jersey swap, and delivery tally, or click a stint to pin it. Curved amber arcs mark role flips inside 12&nbsp;months.
                 </span>
               )}
             </div>

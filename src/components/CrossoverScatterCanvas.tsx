@@ -501,7 +501,7 @@ export function CrossoverScatterCanvas({
       stripLeft + stripW / 2,
       padTop - 22
     );
-    ctx.font = `400 10.5px ${fSans}`;
+    ctx.font = `400 11px ${fSans}`;
     ctx.fillStyle = cAxis;
     ctx.fillText("Franchise-only lane", stripLeft + stripW / 2, padTop - 8);
 
@@ -515,7 +515,7 @@ export function CrossoverScatterCanvas({
       mainLeft + 2,
       padTop - 22
     );
-    ctx.font = `400 10.5px ${fSans}`;
+    ctx.font = `400 11px ${fSans}`;
     ctx.fillStyle = cMuted;
     ctx.fillText(
       useSymlogX
@@ -590,8 +590,12 @@ export function CrossoverScatterCanvas({
     ctx.stroke();
     ctx.restore();
 
-    // Parity Label inside main plot
-    ctx.font = `600 11px ${fSans}`;
+    // Parity Label inside main plot (all-caps tracked +6% per Butterick Rule #11)
+    ctx.font = `600 11.5px ${fSans}`;
+    const ctxWithSpacing = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+    if ("letterSpacing" in ctxWithSpacing) {
+      ctxWithSpacing.letterSpacing = "0.06em";
+    }
     ctx.fillStyle = cEmerald;
     ctx.textAlign = "left";
     ctx.fillText(
@@ -607,6 +611,9 @@ export function CrossoverScatterCanvas({
       mainRight - 10,
       plotBottom - 12
     );
+    if ("letterSpacing" in ctxWithSpacing) {
+      ctxWithSpacing.letterSpacing = "0px";
+    }
 
     ctx.restore();
 
@@ -859,7 +866,7 @@ export function CrossoverScatterCanvas({
                   setActiveTier((prev) => (prev === tier.id ? "all" : tier.id));
                   setHoveredIdx(null);
                 }}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border text-[12px] transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border broadsheet-caption transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                   isSelected
                     ? "bg-[var(--surface-hover)] border-[var(--primary)] text-[var(--foreground)] font-semibold"
                     : activeTier !== "all"
@@ -879,7 +886,7 @@ export function CrossoverScatterCanvas({
             <button
               type="button"
               onClick={() => setActiveTier("all")}
-              className="text-[12px] text-[var(--primary)] hover:underline ml-1 cursor-pointer"
+              className="broadsheet-caption text-[var(--primary)] hover:underline ml-1 cursor-pointer"
             >
               Show all
             </button>
@@ -890,18 +897,18 @@ export function CrossoverScatterCanvas({
       {/* Summary Context Strip */}
       <div className="px-5 py-3 border-b border-[var(--border)] bg-[var(--secondary)] flex flex-wrap items-center justify-between gap-3 min-h-[44px]">
         <p className="broadsheet-sm text-[var(--foreground)] tabular-nums">
-          Top {filtered.length.toLocaleString()} plotted rivalries ({era}):{" "}
+          Top {filtered.length.toLocaleString()}&nbsp;plotted rivalries ({era}):{" "}
           <strong className="text-[var(--primary)]">
             {bothPairs.length > 0
               ? `${((bothPlayedFrDom / bothPairs.length) * 100).toFixed(1)}%`
               : "0%"}
           </strong>{" "}
-          of the {bothPairs.length.toLocaleString()} pairs who met in both sit above the parity line ·{" "}
+          of the {bothPairs.length.toLocaleString()}&nbsp;pairs who met in both sit above the parity line ·{" "}
           <span className="text-[var(--muted-foreground)]">
-            {zeroPairs.length.toLocaleString()} more exist exclusively on the franchise circuit (left lane).
+            {zeroPairs.length.toLocaleString()}&nbsp;more exist exclusively on the franchise circuit (left lane).
           </span>
         </p>
-        <span className="text-[12px] text-[var(--muted-foreground)] shrink-0">
+        <span className="broadsheet-caption text-[var(--muted-foreground)] shrink-0">
           Hover any dot · Click for match receipt
         </span>
       </div>
@@ -928,7 +935,7 @@ export function CrossoverScatterCanvas({
             }}
           >
             <div className="flex items-start justify-between gap-2">
-              <p className="text-[13px] font-semibold text-[var(--foreground)] leading-snug">
+              <p className="broadsheet-sm font-semibold text-[var(--foreground)]">
                 {hoveredDot.point.batterName} vs. {hoveredDot.point.bowlerName}
               </p>
               <span
@@ -937,9 +944,9 @@ export function CrossoverScatterCanvas({
               />
             </div>
 
-            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[var(--border)] pt-2 font-data text-[12px]">
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[var(--border)] pt-2 font-data broadsheet-caption">
               <div>
-                <span className="block text-[11px] font-sans text-[var(--muted-foreground)]">
+                <span className="block broadsheet-caption font-sans text-[var(--muted-foreground)]">
                   Franchise T20
                 </span>
                 <span className="font-semibold text-[var(--primary)]">
@@ -947,7 +954,7 @@ export function CrossoverScatterCanvas({
                 </span>
               </div>
               <div>
-                <span className="block text-[11px] font-sans text-[var(--muted-foreground)]">
+                <span className="block broadsheet-caption font-sans text-[var(--muted-foreground)]">
                   {formatMode === "t20" ? "T20I (All Intl)" : "All Intl (T20I)"}
                 </span>
                 <span className="font-semibold text-[var(--foreground)]">
@@ -958,15 +965,15 @@ export function CrossoverScatterCanvas({
               </div>
             </div>
 
-            <p className="mt-1.5 text-[11.5px] text-[var(--muted-foreground)] tabular-nums truncate">
-              {hoveredDot.point.leagues.slice(0, 4).join(" · ")}
+            <p className="mt-1.5 broadsheet-caption text-[var(--muted-foreground)] tabular-nums truncate">
+              {hoveredDot.point.leagues.slice(0, 4).join(", ")}
               {hoveredDot.point.leagues.length > 4
                 ? ` +${hoveredDot.point.leagues.length - 4}`
                 : ""}
             </p>
-            <div className="mt-1.5 flex items-center justify-between text-[11.5px] font-data text-[var(--muted-foreground)] border-t border-[var(--border)]/70 pt-1.5">
+            <div className="mt-1.5 flex items-center justify-between broadsheet-caption font-data text-[var(--muted-foreground)] border-t border-[var(--border)]/70 pt-1.5">
               <span>
-                SR {hoveredDot.point.rawSr.toFixed(0)} · {hoveredDot.point.dismissals}W ·{" "}
+                SR {hoveredDot.point.rawSr.toFixed(0)}, {hoveredDot.point.dismissals}W,{" "}
                 {hoveredDot.point.effectiveLeagues.toFixed(2)} lg
               </span>
               <span className="font-sans text-[var(--primary)] font-medium">

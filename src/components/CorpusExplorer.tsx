@@ -1,7 +1,8 @@
 import { type ReactNode, useEffect, useReducer, useState } from "react";
-import { ArrowUpRight, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, Search, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { NativeSelect } from "@/src/components/ui/select";
+import { HairlineAccent } from "@/src/components/HairlineAccent";
 import {
   CHART_THEME,
   COMPETITION_COLORS,
@@ -255,9 +256,9 @@ export function CorpusExplorer({
           <h2 className="broadsheet-tab-title text-[var(--foreground)]">
             Search every batter-bowler pair in the Cricsheet corpus
           </h2>
-          <p className="broadsheet-body text-[var(--muted-foreground)] mt-3.5 max-w-[64ch] tabular-nums">
-            Query all {totalCorpusPairs.toLocaleString()} real Men&apos;s franchise matchups
-            {totalCanonicalPlayers ? ` across ${totalCanonicalPlayers.toLocaleString()} players and` : " indexed across"} 11 leagues, compared against Men&apos;s Tests, ODIs, and T20Is. Click any row to open its match-by-match audit receipt.
+          <p className="broadsheet-body text-[var(--muted-foreground)] mt-3.5 measure-prose tabular-nums">
+            Query all {totalCorpusPairs.toLocaleString()}&nbsp;real Men&rsquo;s franchise matchups
+            {totalCanonicalPlayers ? ` across ${totalCanonicalPlayers.toLocaleString()}\u00a0players and` : " indexed across"} 11&nbsp;leagues, compared against Men&rsquo;s Tests, ODIs, and T20Is. Click any row to open its match-by-match audit receipt.
           </p>
         </div>
         {headerControls && (
@@ -280,10 +281,20 @@ export function CorpusExplorer({
                 type="search"
                 value={queryInput}
                 onChange={(e) => setQueryInput(e.target.value)}
-                placeholder="Search any player or pair (e.g. Pooran Narine, Kohli, Rashid, Buttler)..."
+                placeholder="Search players or pairs"
                 aria-label="Search batters, bowlers, or countries"
-                className="w-full h-10 pl-10 pr-3.5 rounded-md border border-[var(--input)] bg-[var(--card)] broadsheet-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
+                className="w-full h-10 pl-10 pr-10 rounded-md border border-[var(--input)] bg-[var(--card)] broadsheet-input text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/25 focus:border-[var(--primary)]"
               />
+              {queryInput.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setQueryInput("")}
+                  aria-label="Clear search query"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-sm text-[var(--muted-foreground)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -399,7 +410,7 @@ export function CorpusExplorer({
               )}
               <span>
                 {isLoading
-                  ? "Querying corpus..."
+                  ? "Querying corpus…"
                   : activeData
                     ? `${activeData.total.toLocaleString()} matching pairs`
                     : ""}
@@ -430,14 +441,22 @@ export function CorpusExplorer({
             </Button>
           </div>
         ) : phase.status === "empty" ? (
-          <div className="p-10 text-center">
-            <p className="broadsheet-body font-semibold text-[var(--foreground)]">
-              No pairs match those filters
-            </p>
-            <p className="broadsheet-sm text-[var(--muted-foreground)] mt-1">
-              Try lowering the minimum ball filter or clearing the league or search query.
-            </p>
-            <Button variant="outline" size="sm" onClick={handleReset} className="mt-4">
+          <div className="p-10 text-center space-y-3">
+            <HairlineAccent
+              figure="loupe"
+              label="No matching cricket matchups found"
+              intensity={0.35}
+              className="w-[148px]"
+            />
+            <div>
+              <p className="broadsheet-body font-semibold text-[var(--foreground)]">
+                No pairs match those filters
+              </p>
+              <p className="broadsheet-sm text-[var(--muted-foreground)] mt-1">
+                Lower the minimum ball threshold or clear the league or search query.
+              </p>
+            </div>
+            <Button variant="outline" size="sm" onClick={handleReset} className="mt-1">
               Reset filters
             </Button>
           </div>
@@ -488,7 +507,7 @@ export function CorpusExplorer({
                       tabIndex={0}
                       role="button"
                       aria-label={`Inspect ${row.batterName} vs ${row.bowlerName}`}
-                      className="group hover:bg-[var(--surface-hover)]/80 focus-visible:bg-[var(--surface-hover)]/80 transition-colors duration-150 cursor-pointer"
+                      className="group hover:bg-[var(--surface-hover)] focus-visible:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ring)] transition-colors duration-150 cursor-pointer"
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
@@ -497,7 +516,7 @@ export function CorpusExplorer({
                           </span>
                           <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--muted-foreground)] group-hover:text-[var(--primary)]" />
                         </div>
-                        <div className="text-[var(--muted-foreground)] text-[12px] mt-0.5">
+                        <div className="text-[var(--muted-foreground)] broadsheet-caption mt-0.5">
                           {row.batterCountry} / {row.bowlerCountry}
                         </div>
                       </td>
@@ -514,7 +533,7 @@ export function CorpusExplorer({
                       <td className="py-3 px-3 text-right font-data text-[var(--muted-foreground)] whitespace-nowrap">
                         {row.intlBalls}B
                         {row.intlBalls > 0 && (
-                          <span className="block text-[11.5px]">
+                          <span className="block broadsheet-caption">
                             {row.intlTestBalls}/{row.intlOdiBalls}/{row.intlT20IBalls}
                           </span>
                         )}

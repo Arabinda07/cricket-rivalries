@@ -29,7 +29,7 @@ const CSS_VAR_USE_RE = /var\(\s*(--[a-z][a-z0-9-]*)/g;
 const RAW_TW_PALETTE_RE =
   /\b(?:bg|text|border|ring|fill|stroke|accent|from|via|to)-(?:(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)|white|black)\b/g;
 const RAW_FONT_LITERAL_RE =
-  /(?:Barlow Condensed|DM Sans|JetBrains Mono)/g;
+  /(?:Barlow Condensed|DM Sans|IBM Plex Sans|JetBrains Mono)/g;
 const BANNED_PATTERN_RE = /\b(?:border-l-4|animate-pulse)\b/g;
 
 function relPath(abs: string): string {

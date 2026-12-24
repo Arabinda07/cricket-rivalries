@@ -277,11 +277,11 @@ export function FloodlitCover({
     <section
       ref={spacerRef}
       aria-label="Franchise Circuit opening cover"
-      className="relative w-full h-[100dvh] bg-[var(--background)]"
+      className="relative w-full h-[100dvh] bg-[var(--cover-bg)]"
     >
       <div
         ref={stageRef}
-        className="fixed inset-0 z-10 overflow-hidden bg-[var(--background)]"
+        className="fixed inset-0 z-10 overflow-hidden bg-[var(--cover-bg)]"
       >
         <div className="parallax-stage-frame select-none">
           <img
@@ -307,7 +307,7 @@ export function FloodlitCover({
             className="absolute inset-x-0 top-[9vh] sm:top-[10vh] z-20 flex justify-center px-6 pointer-events-none"
           >
             <h1
-              className="font-display font-bold uppercase text-center text-[var(--foreground)] tracking-[-0.02em] leading-[0.86]"
+              className="font-display font-bold uppercase text-center text-[var(--cover-foreground)] tracking-[var(--tracking-caps)] leading-[var(--leading-cover)]"
               style={{
                 fontSize: "var(--text-cover)",
                 textShadow: "none",
@@ -350,9 +350,9 @@ export function FloodlitCover({
             type="button"
             onClick={() => setMotionEnabled((prev) => !prev)}
             aria-pressed={motionEnabled}
-            className="inline-flex min-h-10 items-center gap-2 px-3.5 py-2 rounded-md bg-[var(--cover-glass-bg)] hover:bg-[var(--cover-glass-hover)] border border-[var(--cover-glass-border)] text-[var(--foreground)] broadsheet-sm font-medium backdrop-blur-xs transition-colors duration-150 cursor-pointer"
+            className="inline-flex min-h-10 items-center gap-2 px-3.5 py-2 rounded-md bg-[var(--cover-glass-bg)] hover:bg-[var(--cover-glass-hover)] border border-[var(--cover-glass-border)] text-[var(--cover-foreground)] broadsheet-sm font-medium backdrop-blur-xs transition-colors duration-150 cursor-pointer"
           >
-            <Layers className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+            <Layers className="h-3.5 w-3.5 text-[var(--cover-accent)]" aria-hidden="true" />
             <span>2.5D motion: {motionEnabled ? "On" : "Off"}</span>
           </button>
         </div>
@@ -363,10 +363,10 @@ export function FloodlitCover({
               ref={copyRef}
               className="parallax-copy-veil max-w-[520px] pointer-events-auto select-text"
             >
-              <p className="text-[var(--foreground)] text-[16px] sm:text-[17px] leading-[1.54] font-normal tabular-nums">
-                Across {matchesCount} Cricsheet matches ({deliveriesM} legal
+              <p className="text-[var(--cover-foreground)] text-[var(--text-body)] sm:text-[var(--text-lead)] leading-[var(--leading-body)] font-normal tabular-nums">
+                Across {matchesCount}&nbsp;Cricsheet matches ({deliveriesM}&nbsp;legal
                 deliveries),{" "}
-                <strong className="font-semibold text-[var(--primary)]">
+                <strong className="font-semibold text-[var(--cover-accent)]">
                   {recentT20Pct}
                 </strong>{" "}
                 of modern cross-national T20 rivalries now play more balls in
@@ -377,7 +377,7 @@ export function FloodlitCover({
                 <button
                   type="button"
                   onClick={onReadProof}
-                  className="inline-flex min-h-10 items-center gap-2 px-4 py-2.5 rounded-md bg-[var(--primary-fill)] hover:bg-[var(--primary-fill-hover)] text-[var(--primary-foreground)] broadsheet-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer"
+                  className="inline-flex min-h-10 items-center gap-2 px-4 py-2.5 rounded-md bg-[var(--cover-primary-fill)] hover:bg-[var(--cover-primary-fill-hover)] text-[var(--cover-primary-foreground)] broadsheet-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer"
                 >
                   <span>Read the proof</span>
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -386,7 +386,7 @@ export function FloodlitCover({
                 <button
                   type="button"
                   onClick={onLookupRivalry}
-                  className="inline-flex min-h-10 items-center gap-2 px-4 py-2.5 rounded-md bg-[var(--cover-glass-bg)] hover:bg-[var(--cover-glass-hover)] border border-[var(--cover-glass-border-strong)] text-[var(--foreground)] broadsheet-sm font-medium backdrop-blur-xs transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer"
+                  className="inline-flex min-h-10 items-center gap-2 px-4 py-2.5 rounded-md bg-[var(--cover-glass-bg)] hover:bg-[var(--cover-glass-hover)] border border-[var(--cover-glass-border-strong)] text-[var(--cover-foreground)] broadsheet-sm font-medium backdrop-blur-xs transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer"
                 >
                   <Search className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Look up a rivalry</span>

@@ -1,0 +1,568 @@
+﻿Butterick’s Practical Typography — Living Study Notes & Skill Blueprint
+Source: Butterick’s Practical Typography (2nd Edition) by Matthew Butterick
+Drive Location: Learning / Design & Typography
+Goal: Work through every section across structured sessions, capture actionable rules + visual examples, and compile a reusable personal Typography Skill at the end.
+Master Session Tracker
+Session
+	Chapters / Sections
+	Status
+	Skill Module Output
+	Session 1
+	Typography in 10 Minutes, Summary of Key Rules, Introduction, Why Typography Matters (all 5 parts)
+	Completed (Dec 23, 2026)
+	Core philosophy, body-text 4 pillars, 26-rule master checklist
+	Session 2
+	Type Composition — Part 1: Punctuation & Symbols (15 sections: quotes through foot/inch marks)
+	Completed (Dec 23, 2026)
+	Micro-typography & punctuation rules
+	Session 3
+	Type Composition — Part 2: Whitespace & Special Characters (10 sections: white-space through ligatures)
+	Completed (Dec 23, 2026)
+	Whitespace, breaks, math & ligature rules
+	Session 4
+	Text Formatting (18 sections: underlining through metrics vs. optical spacing)
+	Completed (Dec 23, 2026)
+	Emphasis, hierarchy, OpenType & color rules
+	Session 5
+	Font Recommendations (Font basics, system/free fonts, alternatives, bad fonts)
+	Completed (Dec 23, 2026)
+	Font selection & pairing guide
+	Session 6
+	Page Layout (22 sections: centered/justified text through maxims of page layout)
+	Completed (Dec 23, 2026)
+	Margins, grids, spacing, lists, tables & pagination
+	Session 7
+	Sample Documents, Appendix & Selected Commentary (research papers, résumés, presentations, websites, screen reading, responsive web, em sizing, typewriter habits)
+	Completed (Dec 23, 2026)
+	Format-specific templates & web/print adaptations
+	Session 8
+	Final Synthesis & Skill Compilation
+	Completed (Dec 23, 2026)
+	Personal reusable Typography Skill (SKILL.md + reference sheets)
+	Session 1: Foundations — Typography in 10 Minutes, Key Rules & Why It Matters
+Completed: December 23, 2026
+1.1 Typography in Ten Minutes (The 5 Core Rules)
+Source: Typography in ten minutes
+
+
+* Rule 1 — Start with body text: Body text determines most of a document’s typographic quality because there is more of it than anything else. Perfect body text first; worry about everything else second.
+* Rule 2 — Point size:
+   * Print: 10–12 pt
+   * Web: 15–25 px
+   * Adjust per font because fonts differ in perceived x-height/size at the same numeric point size.
+* Rule 3 — Line spacing (leading): 120–145% of the point size.
+   * Word processors: use the Exact line-spacing option (default single-line is too tight; 1.5-line is too loose).
+   * CSS: use unitless line-height (e.g., line-height: 1.3; for 130%).
+* Rule 4 — Line length (measure): Average 45–90 characters per line (including spaces), or roughly 2–3 lowercase alphabets (abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcd).
+   * Print: usually requires margins larger than 1 inch (1-inch margins are a typewriter habit).
+   * Web: constrain text container width so lines never span edge-to-edge on wide viewports.
+* Rule 5 — Font choice: The single fastest, most visible upgrade is skipping default system fonts and most free internet fonts in favor of a professional typeface. If constrained to system fonts, choose deliberately—and never use Times New Roman or Arial.
+
+
+  
+
+
+Visual reference: Line spacing sweet spot (120–145%) vs. too tight / too loose, plus the 2–3 lowercase alphabet measure ruler.
+1.2 Summary of Key Rules (26-Point Master Checklist)
+Source: Summary of key rules
+Body Text & Fonts
+1. Body text is governed by 4 choices: point size, line spacing, line length, and font.
+2. Point size: 10–12 pt (print) / 15–25 px (web).
+3. Line spacing: 120–145% of point size.
+4. Line length: 45–90 characters (including spaces).
+5. Use a professional font for the biggest immediate visual upgrade.
+6. Avoid goofy fonts, monospaced fonts, most free fonts, and system fonts—especially Times New Roman and Arial.
+Emphasis & Character Formatting
+7. Use bold or italic sparingly, and never together.
+8. Never underline, except perhaps for web links.
+9. All caps are fine only for less than one line of text.
+10. If you don’t have real small caps, don’t use them at all.
+11. Add 5–12% extra letterspacing to all caps and small caps.
+12. Always keep kerning turned on.
+Layout & Whitespace
+13. Use centered text sparingly.
+14. Put only one space between sentences.
+15. Never use multiple word spaces or white-space characters in a row.
+16. Use first-line indents (1–4x point size) OR space between paragraphs (4–10 pt)—never both.
+17. Always enable hyphenation with justified text.
+Punctuation & Symbols
+18. Use curly quotation marks, never straight quotes.
+19. Don’t confuse hyphens and dashes; never use multiple hyphens as a dash.
+20. Use ampersands sparingly unless part of a proper name.
+21. Use proper trademark (™, ®) and copyright (©) symbols—never alphabetic approximations like (c) or (tm).
+22. In documents longer than 3 pages, one exclamation point is plenty.
+23. Put a nonbreaking space after paragraph (¶) and section (§) marks.
+24. Use the proper ellipsis character (…), not periods and spaces.
+25. Apostrophes point downward (’ not ‘).
+26. Foot (′) and inch (″) marks must be straight, not curly.
+1.3 Why Typography Matters (Chapter Synthesis)
+Sources: Why typography matters, What is typography?, Who is typography for?, Why does typography matter?, What is good typography?, Where do the rules come from?
+
+
+* You are already a typographer: Every time you put words on a page or screen, you make typographic decisions—and bad typography has real-world consequences (illustrated by the infamous 2000 Palm Beach County "butterfly ballot").
+* What is typography?: The visual component of the written word (distinct from the text itself, and much broader than just picking a font). Like photography, it can be elevated to art, but at its core it is utilitarian—effective typography comes from learnable skills, not innate aesthetic taste.
+* Who is typography for?: Readers, not writers. Writers read their own drafts mechanically and already care deeply; real readers are different. Always design for actual readers, not idealized ones ("only your mother matches the idealized reader").
+
+
+Trait
+	Writer
+	Actual Reader
+	Attention span
+	Long
+	Short
+	Interest in topic
+	High
+	Low
+	Persuadable by other opinions
+	No
+	Yes
+	Cares about your happiness
+	Yes
+	No
+	
+
+* Why does typography matter?: It conserves reader attention—a finite, precious gift that is revoked the moment you bore or exasperate the reader. Typography is nonverbal communication on the page (like dressing and speaking clearly in a job interview). Demonstrated by Butterick’s 2-second Violet vs. Trixie résumé test: readers judge substance through visual presentation immediately, even without design training.
+* What is good typography?: Good typography reinforces the meaning of the text.
+   * Measured on a utilitarian yardstick, not an abstract aesthetic one: pretty typography that obscures the message fails; ugly typography that delivers the message succeeds.
+   * Context dictates choices (highway-signage font beats decorative script on a road sign; reversed on a wedding invitation). No rote, one-size-fits-all solutions.
+   * Understanding the goals of the text matters more than visual training—if you misunderstand the goal, good typography is pure luck.
+
+
+  
+
+
+Visual reference: Butterick’s utilitarian hierarchy test — same font and text, but only the third sign reinforces the core message (75).
+
+
+* Where do the rules come from?: Hold your documents to the same standards as professionally published books, magazines, and newspapers. Modern software removes the old typewriter-era technical excuses. Treat professional publishing standards (US English baseline, noting regional exceptions) as a practical quality benchmark, taking sensible shortcuts only when effort outweighs impact.
+1.4 Skill Blueprint Seeds (Collected from Session 1)
+1. Body-Text-First Audit: Always verify point size (10–12 pt print / 15–25 px web), leading (120–145% / CSS 1.2–1.45), measure (45–90 chars), and typeface before tuning headings or accents.
+2. Utilitarian Hierarchy Check: Ask "What is the #1 message on this page/component?" and verify visual weight reinforces it—never prioritize decoration over clarity.
+3. Actual-Reader Lens: Optimize for a busy, skeptical reader with a short attention span; eliminate friction and cognitive clutter.
+4. Zero Typewriter / Sloppy Defaults: Ban double spaces after periods, 1-inch default margins when measure exceeds 90 chars, straight quotes, underlined non-links, and Times New Roman / Arial defaults.
+5. Context Over Dogma: Match type choices to medium (print vs. web vs. slides) and document purpose rather than applying rigid templates blindly.
+
+
+Session 2: Type Composition (Part 1) — Punctuation & Symbols
+Completed: December 23, 2026
+Chapter Intro: Type composition — Good typography starts with good typing. Every character is a specialized tool; typing the right glyphs while drafting saves massive cleanup work during layout.
+2.1 Quotes, Apostrophes & Measurement Marks
+* Straight and curly quotes (source):
+   * Straight quotes are a typewriter relic; always use curly quotes (“ ” and ‘ ’) in prose.
+   * Enable smart quotes in word processors; for pasted/imported text, run Search & Replace " → " and ' → ' (which triggers auto-curling). Fix quotes before fixing leading apostrophes.
+   * Web/HTML: Use UTF-8 curly glyphs, HTML entities (&ldquo;, &rdquo;, &lsquo;, &rsquo;), or a mature CMS/JS quote-curling library (don't roll a naive regex).
+   * Exceptions: Straight quotes are acceptable in casual email, and mandatory in software code syntax (never curl code quotes or backticks). Never use quotation marks for emphasis—use bold or italic.
+* Apostrophes (source):
+   * Used for possessives and omitted letters/numbers (isn’t, ’70s, Patent ’211).
+   * Always points downward (same glyph as a closing single quote ’, Alt+0146 / Opt+Shift+] / &rsquo;).
+   * Trap: Smart quotes auto-flip leading apostrophes (‘70s, rock ‘n’ roll) upward into opening single quotes—manually fix them (or type two single quotes and delete the first).
+   * Hawaiian exception: The Hawaiian okina is a glottal-stop letter that points upward (Hawai‘i, O‘ahu’s)—use an opening single quote, or omit it for anglicized spelling.
+* Foot and inch marks (source):
+   * Also used for minutes/seconds or primes/double primes. Never curly—use straight quotes (' / "), or true sloped primes (′ / ″, &prime; / &Prime;) if your font supports them.
+   * Override smart quotes in Word/Pages by pressing Undo right after typing the mark; in HTML use &#39; and &quot;.
+   * Use a nonbreaking space between feet and inches (6' 10") so measurements don't split across lines. Watch outer quotes around measurements: “She’s 6' 10".”.
+
+
+  
+
+
+Visual reference: Straight vs. curly quotes, downward-pointing leading apostrophes, and straight foot/inch marks inside curly quotes.
+2.2 Hyphens, Dashes, Ellipses & Symbols
+* Hyphens and dashes (source):
+   * Hyphen (-): Automatic line-break hyphenation, multipart words (cost-effective; usually not prefixes like nonprofit), compound names (Mr. & Mrs. Sarbanes-Oxley), and phrasal adjectives (five-dollar bills vs. five dollar bills). Omit after -ly adverbs (closely held company) and proper nouns/foreign phrases (habeas corpus appeal).
+   * En dash (–, ~half an em, Opt+- / &ndash;): Ranges of values (1880–1912, pages 330–39, Exhibits A–E—never mix from with an en dash; write from 1880 to 1912) and paired connections/contrasts (Sarbanes–Oxley Act, conservative–liberal split). Never substitute a slash (/) for an en dash. Acceptable as a minus sign in light math/spreadsheets.
+   * Em dash (—, ~width of capital H, Alt+0151 / Opt+Shift+- / &mdash;): Sentence-level break stronger than a comma, lighter than parentheses/colon/semicolon. Never fake dashes with -- or ---. Set flush against surrounding text by default (optional spaces on screen if a font crowds them).
+* Ellipses (source):
+   * Use the single ellipsis character (…, Alt+0133 / Opt+; / &hellip;)—never three periods (..., too tight) or spaced periods (. . ., too wide and can split across lines).
+   * If a style guide forces spaced periods, glue them with nonbreaking spaces. For interrupted dialogue in standard prose, prefer an em dash (“Yes, but—”) over an ellipsis.
+* Trademark & copyright symbols (source):
+   * Use real symbols (©, ™, ® — Alt+0169 / Opt+g / &copy;), never (c) or (TM).
+   * ™ and ® sit as superscripts flush against the word (MegaCorp™). © sits inline followed by a nonbreaking space before the year (© 2026). Never write redundant Copyright © 2026—use word OR symbol. Consider disabling auto-replace of (c) so legal refs like Section 12(c) don't turn into Section 12©.
+* Paragraph & section marks (source):
+   * ¶ (pilcrow) and § (Alt+0167 / Opt+6 / &sect;). Always follow with a nonbreaking space (§ 1782, ¶ 49) so the symbol never orphans at the end of a line.
+   * At the start of a sentence, spell the word out (Section 17200...). Double for plurals (§§, ¶¶). Never use inline ¶ to separate real paragraphs—use indents or paragraph spacing.
+
+
+  
+
+
+Visual reference: Hyphen vs. en dash vs. em dash anatomy, plus proper symbols, ellipses, and nonbreaking-space glue.
+2.3 Sentence Spacing, Punctuation Restraint & Specialized Marks
+
+
+Topic
+	Core Rule
+	Key Gotcha / Practical Tip
+	One space between sentences (link)
+	Always put exactly one space after sentence-ending punctuation (consensus of Bringhurst, Felici, Chicago Manual).
+	A period is mostly white space, so the visual gap is already wider. Only yield if a boss literally mandates two spaces.
+	Question marks & exclamation points (link)
+	Use more question marks (they make topic sentences pithier); ration exclamation points to at most 1 per 3+ page document.
+	Never stack exclamation points (!!!) or rely on the interrobang (?!) in professional prose.
+	Emoticons & emoji (link)
+	Casual shorthand only (useful for disarming dry humor in informal digital messages).
+	Never in formal documents (e.g., résumés); emoji render inconsistently across platforms, so don't rely on subtle nuance.
+	Semicolons & colons (link)
+	Semicolon (;) joins two independent clauses without a conjunction, or separates list items containing internal commas. Colon (:) links an introduction to its completion.
+	Never put a semicolon before a coordinating conjunction (; and) or after a subordinate clause—use a comma or new sentence.
+	Parentheses, brackets & braces (link)
+	() for asides/citations, [] for edits inside quotes, {} for math/code only.
+	Marks should stay roman (don't adopt inner bold/italic formatting)—exception: italicize parentheses if slanted italic text visibly collides with a roman ) (kerning doesn't work across style changes).
+	Ampersands (link)
+	Always correct inside proper names (Fromage & Cracotte LLP); otherwise treat like a contraction.
+	The more formal the document, the fewer ampersands you should use.
+	Signature lines (link)
+	Type a continuous sequence of underscores (_) rather than underlined word spaces or borders.
+	Underscores survive copy/paste, HTML whitespace collapsing, and global "remove underlining" passes (switch fonts only if underscores show gaps).
+	Accented characters (link)
+	Always preserve in proper names (Albrecht Dürer, François Truffaut); for English loanwords, follow a dictionary (naive naturalized vs. piña colada accented).
+	In American English, skip the German Eszett (ß) and use ss (Swiss style) so readers don't misread it as B or β.
+	
+
+2.4 Skill Blueprint Seeds (Collected from Session 2)
+1. Curly Prose / Straight Code & Primes: Enforce curly quotes (“ ” ‘ ’) in prose, straight quotes (' ") strictly in code and foot/inch measurements (6' 10" with nonbreaking space), and downward-pointing leading apostrophes (’70s, ’n’).
+2. Three-Tier Dash Discipline: Never output -- or --- in finished prose; strictly separate hyphen (- compound modifiers), en dash (– ranges & pairs, never with from), and em dash (— sentence breaks).
+3. Real Typographic Symbols Only: Replace (c), (TM), (R), ..., and . . . with ©, ™, ®, and …; avoid redundant Copyright ©.
+4. Nonbreaking-Space Glue: Insert &nbsp; / nonbreaking spaces after §, ¶, ©, and between foot/inch measurements so symbols never orphan across line wraps.
+5. Restraint & Roman Enclosures: Enforce single spaces after periods, max 1 exclamation point per 3+ pages, sparse ampersands/emoji in formal work, and roman () [] around styled text unless italic collision requires italicizing.
+
+
+Session 3: Type Composition (Part 2) — Whitespace & Special Characters
+Completed: December 23, 2026
+3.1 White-Space Characters (Control & Predictability)
+Source: White-space characters
+
+
+* Why invisible characters matter: Two core goals—control (achieving layout intent in the fewest keystrokes) and predictability (edits and reflows never break alignment). Always toggle "Show Invisibles" when diagnosing messy documents (Word: Ctrl+Shift+8 / Mac Word: ⌘+8 / Pages: ⌘+Shift+I).
+* Word processor vs. HTML: In word processors, every whitespace character has a visible layout effect. In HTML, consecutive whitespace collapses into a single word space (except &nbsp;), so visual spacing must come from HTML tags and CSS.
+
+
+Character
+	Key / HTML
+	Exact Job
+	Anti-Pattern to Ban
+	Word space (link)
+	Space bar
+	Single horizontal separation between words. HTML also offers thin space (&thinsp;) for tight gaps like initials (W. A. Dwiggins).
+	Never hold the space bar to align text or type two spaces after periods (a period is mostly white space already).
+	Nonbreaking space (link)
+	Word: Ctrl+Shift+Space (Mac: Opt+Shift+Space); Pages: Opt+Space; HTML: &nbsp;
+	Invisible glue keeping pairs on the same line: before numeric/alphabetic refs (§ 1782, ¶ 49, Ex. A, Fig. 23), after honorifics (Sgt. Rock, Ms. Marvel), after ©, and inside 6' 10".
+	Never stack multiple &nbsp; characters to simulate margins or horizontal padding ("fixing a flat tire with duct tape"). In HTML source, prefer readable &nbsp; over raw invisible bytes.
+	Tabs & tab stops (link)
+	Tab key (custom ruler stops: Left, Center, Right, Decimal; HTML: none — use tables / CSS Grid / Flexbox)
+	Simple mid-line horizontal alignment (e.g., left title + right page number in a footer, decimal-aligned numbers, bullet/TOC spacing). Always display the ruler and set explicit custom stops instead of relying on half-inch defaults. Use tab leaders instead of typing dots/underscores.
+	Never indent paragraph first lines with Tab (use First-Line Indent); never type sequences of tabs; upgrade to a real table for multi-column layouts.
+	Hard line break (link)
+	Shift+Return / HTML <br />
+	Moves text to the next line within the same paragraph—ideal for balancing multi-line numbered headings without triggering a new list number, or stacking postal address lines on letterhead.
+	Using Return inside a numbered heading splits it into two numbered items.
+	Carriage return (link)
+	Return / HTML <p>…</p>
+	Starts a new paragraph—strictly one at a time. (Clean up legacy double returns via Find/Replace of double paragraph marks → single.)
+	Never press Return twice to create vertical gaps between paragraphs (use Space Between Paragraphs). Only acceptable in plain-text email where paragraph spacing isn't available.
+	Hard page break (link)
+	Word: Ctrl+Enter / Pages: Insert → Page Break / HTML: N/A
+	Forces the next word cleanly to the top of a new page. Even better: build Page Break Before into major heading paragraph styles.
+	Never mash Return 10 times to push text onto the next page—any upstream edit will wreck the layout.
+	
+
+  
+
+
+Visual reference: The 6 essential white-space characters—exact purpose, shortcuts, and anti-patterns to eliminate.
+3.2 Optional Hyphens, Math Symbols & Ligatures
+* Optional (soft) hyphens (source):
+   * Invisible marker (&shy; in HTML; Word: Special Characters → Optional Hyphen; Pages: Soft Hyphen) telling the layout engine where a tricky word may break if it lands at the end of a line (e.g., preventing Tru- / eType by placing a soft hyphen in True-Type).
+   * Widely supported across web browsers—even where CSS hyphens: auto is inconsistent.
+* Math symbols (source):
+   * Light addition/subtraction: standard + and =, and an en dash (–) works acceptably for a minus sign.
+   * Multiplication, division, and real math: use real math operators, never alphabetic substitutes (x) or hyphens (-).
+      * Wrong: 12 x 34 - 56 = 352 and 8.5" x 14"
+      * Right: 12 × 34 − 56 = 352 and 8.5″ × 14″
+   * HTML entities: &minus; (−), &times; (×), &divide; (÷). Always use × in dimensional notations (8.5″ × 14″).
+* Ligatures (source):
+   * Combined glyph pairs (most commonly fi, fl, ffi, fj) originally cast in metal type to prevent physical collisions of the overhanging lowercase f.
+   * Practical rule: Optional unless f and i visually collide in your chosen font (check regular, bold, and italic!). Beyond fixing collisions, ligatures are stylistic (Butterick leaves them off unless needed to avoid an overly quaint look).
+   * How to enable properly: Always use OpenType / software settings (Word: Font → Advanced → Ligatures → Standard Only; Pages: Document → Ligatures; CSS: font-feature-settings: "liga"; and/or text-rendering: optimizeLegibility;).
+   * Never insert ligature glyphs manually—it breaks spellcheck, search indexing, and hyphenation. Watch out for quirky default ligatures like Th in fonts such as Minion.
+
+
+  
+
+
+Visual reference: Real math/dimension operators, soft hyphens for tricky line breaks, and OpenType-only ligatures.
+3.3 Skill Blueprint Seeds (Collected from Session 3)
+1. Zero Repeated Whitespace: Never emit consecutive spaces, consecutive tabs, repeated &nbsp; spacers, or double carriage returns for vertical gaps (except plain-text email). Use structural spacing (CSS margin/padding/gap, paragraph spacing, first-line indents, tables, Flexbox/Grid).
+2. Semantic Breaks Only: Use Shift+Return / <br /> strictly for intra-paragraph line breaks (balanced headings, addresses), single Return / <p> for new paragraphs, and explicit hard page breaks (or page-break-before styles) for pagination.
+3. Comprehensive Nonbreaking-Space Glue: Always pair &nbsp; / nonbreaking spaces with §, ¶, ©, abbreviated labels (Fig. 23, Ex. A), honorifics (Ms. Marvel), and measurements (6' 10").
+4. True Math & Dimension Operators: Never output lowercase x for multiplication or dimensions (8.5″ × 14″, 12 × 34) and never use a bare hyphen - as a minus sign (− or en dash –).
+5. OpenType Ligatures Only (Collision-Driven): Never hardcode Unicode ligature characters in text; toggle standard OpenType liga only when fi/fl glyphs collide (and inspect bold/italic variants).
+
+
+Session 4: Text Formatting (All 19 Sections)
+Completed: December 23, 2026
+4.1 Emphasis, Caps, Sizing & Headings
+* Underlining (source): Never underline in print. It is an ugly typewriter workaround that cuts readability and clashes with “Track Changes” revision marks. Use bold or italic instead (and even on the web, underlined hyperlinks are increasingly optional when color clearly signals clickability).
+* Goofy fonts (source): Don’t use them. Novelty, script, handwriting, and circus fonts (e.g., Stencil on legal letterhead) act like “a jackhammer in a library.” Distinctive is good; goofy is not.
+* Monospaced fonts (source): Every character has identical width (a typewriter relic). Harder to read and fits fewer words per page—never use for body text. Acceptable strictly for code/HTML snippets (and avoid Courier). For aligned columns of numbers, use proportional fonts with tabular figures, not monospaced fonts.
+* Bold or italic (source): Mutually exclusive—never combine bold + italic, and use both as sparingly as possible (“when everything is emphasized, nothing is emphasized”).
+   * Serif fonts: italic for gentle emphasis, bold for heavy emphasis.
+   * Sans serif fonts: skip italic (gentle slant barely stands out); use bold.
+   * Keep adjacent outer punctuation/parentheses roman unless italic slant causes a visible collision. Avoid heavy Black/Ultra weights at body sizes.
+* All caps (source): Fine for less than one line (short labels, headers, footers, captions, business cards). Never capitalize whole paragraphs—uniform rectangular word shapes destroy reading contour and make readers skim past warnings/clauses (even courts reject all-caps as automatically “conspicuous”). Always apply via formatting rather than Caps Lock so it stays toggleable, and add 5–12% letterspacing.
+* Small caps (source): Use real small caps or none at all. Never click the word-processor “Small Caps” formatting box—it shrinks regular capitals, producing thin, overly tall fakes. Use real OpenType smcp (CSS font-variant: small-caps accesses OpenType if present; falls back to fakes if missing) or dedicated small-caps font files. Always add 5–12% letterspacing.
+* Point size (source): Smaller on paper (10–12 pt); bigger on screen (15–25 px) because screens are read farther away and rely on discrete pixel grids. Don’t default blindly to 12 pt in print—try 10.5–11.5 pt and judge with your eyes because x-height varies across fonts. Use subtle half-point increments for emphasis rather than huge jumps (avoid browser-default 200% <h1> sizing). Business cards can go down to 6–8 pt.
+* Headings (source) & Hierarchical headings (source):
+   * Structural fix first: Limit to 2–3 heading levels (2 is better). Headings reveal argument structure, not every micro-topic.
+   * Typographic rules: No all caps on multi-word/sentence headings, no Title Case (“your headings aren’t titles”), no underlining, no centering. Best emphasis = space above and below + optional bold + small size bump (+0.5–1 pt). Max 2 indent levels. Always suppress hyphenation and enable Keep lines together + Keep with next paragraph. Trust your eyes over rigid modular-scale ratios.
+   * Numbering: Avoid ambiguous Roman numerals/romanettes (IV, i, v) and letters past F. Use tiered Arabic numerals (1, 1.1, 1.1.1) so every heading uniquely shows its exact place in the hierarchy.
+
+
+  
+
+
+Visual reference: Emphasis restraint, letterspaced short all-caps, and clean 2–3 level headings with tiered Arabic numbering.
+4.2 Spacing, Color, Figures, OpenType & Mixing Fonts
+
+
+Topic
+	Core Rule
+	Key Implementation / Gotcha
+	Letterspacing (link)
+	Add 5–12% extra letterspacing to all caps and small caps; leave normal lowercase alone (except slight loosening < 9 pt or slight tightening on large headlines).
+	Word: 0.6–1.4 pt per 12 pt size; CSS: letter-spacing: 0.05em to 0.12em. Stop well before another letter could fit in the gap.
+	Kerning (link)
+	Always turn kerning on (adjusts specific letter pairs, unlike uniform letterspacing).
+	Word: Font → Advanced → Kerning for fonts 8 pt and above; Pages: always on; CSS: text-rendering: optimizeLegibility; + OpenType kern.
+	Color (link)
+	Print body text = pure black (#000000), no exceptions. Web body text = soft dark gray (#222–#333) to reduce screen glare.
+	Avoid toner-heavy knockout (white on dark) in laser print; keep printable PDFs pure black (gray prints gritty). Reserve color on web for clickable links; prefer multiple shades of 1 color over clashing colors; vibrant red leans slightly orange.
+	Alternate figures (link)
+	Two independent axes: Lining vs. Oldstyle (height) and Proportional vs. Tabular (width).
+	Lining works everywhere (mandatory in ALL CAPS); oldstyle works in lowercase prose only. Proportional looks best in prose; tabular is mandatory in numeric columns/tables (test by stacking 0000000000 over 1111111111). Note: Excel lacks OpenType, so Excel fonts must have tabular defaults.
+	Ordinals (link)
+	No superscripts (1st, 2nd, 304th at full body size).
+	Auto-shrunk superscripts are tiny and illegible. Turn off Word AutoFormat “Ordinals (1st) with superscript” (HTML never superscripts unless you add <sup>).
+	Web & email addresses (link)
+	Never hyphenate URLs or emails (readers mistake hyphens for part of the address).
+	Wrap long print URLs manually with hard line breaks (Shift+Return). Turn off Word’s blue-underlined auto-hyperlinks for printed documents; pair long footnote URLs with a shortener if readers must type them.
+	Emails (link)
+	System fonts or plain text (“typography-free zone”).
+	Email doesn’t embed fonts and clients vary wildly. Never rely on font-specific spacing tricks, and never use an image scan as an email signature (keep contact details copyable text).
+	OpenType features (link)
+	Unlocks ligatures, real small caps (smcp), alternate figures, and stylistic sets—if both the font and app support them.
+	Word (Advanced tab), Pages (Typography panel), CSS (font-feature-settings). Warning: Excel and PowerPoint lack OpenType support.
+	Mixing fonts (link)
+	Less is more: 1 font is enough; 2 is the common sweet spot; 3 is rare; 4+ is almost never okay (treat an entire slide deck as 1 document).
+	Assign each font a strict role (e.g., headings vs. body, or center vs. margins). One font per paragraph (switch only at paragraph breaks). You can mix two different serifs; easiest reliable trick is two fonts by the same designer.
+	Metrics vs. optical spacing (link)
+	InDesign rule: Metrics always; optical only for emergencies.
+	Metrics respects the type designer’s spacing/kerning; Adobe’s “optical” algorithm mangles asymmetric letters (a, r, t, nu/un) and makes body text jittery. Only break the glass for badly spaced free fonts or body fonts blown up to giant headlines.
+	
+
+  
+
+
+Visual reference: Tabular vs. proportional figures, print-vs-web color contrast, font-mixing limits, and ordinal/URL/InDesign rules.
+4.3 Skill Blueprint Seeds (Collected from Session 4)
+1. Strict Emphasis Hygiene: Never underline non-links, never combine bold + italic, use bold (not italic) for emphasis in sans-serif faces, and disable auto-superscript ordinals (1st, 2nd, 3rd).
+2. Caps & Tracking Gate: Allow all caps only on short labels (< 1 line), always add 0.05em–0.12em (5–12%) letterspacing, and forbid fake/synthetic small caps (use OpenType smcp only if the font truly ships them).
+3. 2–3 Level Heading Architecture: Cap heading depth at 2–3 levels, use sentence case (no Title Case, no underlines), prefer vertical whitespace + subtle size bump (+0.5–1 pt print, never lazy 200% <h1>), number hierarchically with tiered Arabic numerals (1.1, 1.2), and enforce keep-with-next + no hyphenation.
+4. Medium-Aware Color: Pure #000000 black for print and printable PDFs; soft dark gray (#222–#333) for screen/web body text; reserve color for links and use tonal shades of one hue rather than rainbow palettes.
+5. Numeric & OpenType Precision: Enforce font-variant-numeric: tabular-nums (or tabular-default fonts) on all data tables/financial grids, lining figures in all-caps, kerning always enabled (kern), and Metrics spacing in InDesign.
+6. 2-Font Budget: Default to 1 well-used typeface or at most 2 role-assigned typefaces (ideally from the same designer), changing fonts only at paragraph/structural boundaries.
+
+
+Session 5: Font Recommendations
+Completed: December 23, 2026
+5.1 Font Basics, System Fonts & Free Fonts
+* Font basics (source): Fonts are static data files (one file per style: roman, italic, bold, bold italic, roman small caps—the 5 core styles for body text). Buying a professional family (~$20–50/style, under $200/family) is a one-time durable upgrade that never breaks or goes obsolete. Always honor per-user font licenses. Watch out for unprotected historical names (e.g., Garamond, Baskerville, Caslon)—quality varies wildly across foundries.
+* System fonts (source): Three chronic flaws: (1) many aren’t well-made, (2) screen-optimized UI fonts (Georgia, Verdana, Cambria, Calibri) have sanded-off details and look clunky in print—even for PDFs that might be printed, and (3) universal overexposure.
+   * Harm-reduction tiers: A-list (tolerable for print, e.g., Athelas, Avenir, Bell MT, Century Schoolbook), B-list (fine for screen/drafts), C-list (questionable: Baskerville, Menlo, Lucida), F-list (fatal to credibility—notably Arial, which Butterick ranks worse than Comic Sans because it’s a bland, unbalanced Helvetica clone).
+* Free / open-license fonts (source) & Charter (source): True “free” fonts carry open licenses (like OFL) allowing redistribution—unlike proprietary OS system fonts. Butterick’s top unconditional free recommendations: Charter (Matthew Carter’s 1987 serif—great on both screen and print; avoid Charis unless you need its huge glyph set), IBM Plex (full sans/serif/mono family), Source Serif & Source Code, Cooper Hewitt, and Fira Mono.
+* MB Fonts overview (source): Butterick’s own reference families used throughout the book—Serifs: Equity, Valkyrie, Century Supra; Sans: Concourse, Hermes Maia; Semi-serif: Heliotrope; Monospace: Triplicate; All-caps display: Advocate.
+5.2 Curated Alternatives & Bad Fonts
+
+
+Default / Overused Font
+	Why Move On
+	Recommended Upgrades
+	Times New Roman (link)
+	Narrow newspaper face with mediocre italic; signals apathy (“absence of a font choice”).
+	Equity, Plantin
+	Helvetica & Arial (link)
+	Helvetica is overused; Arial is an unbalanced Microsoft clone (“you cannot create good typography with Arial”).
+	Concourse, Hermes Maia, Neue Haas Grotesk, Atlas
+	Courier New (link)
+	Spindly, lumpy imitation of IBM’s classic Courier; sloped roman instead of real italic.
+	Triplicate, Pitch, Input, Fira Mono (free)
+	Palatino (link)
+	System version is harsh compared to Zapf’s original calligraphy; overused.
+	Valkyrie, Palatino Nova, Iowan Old Style, Verdigris
+	Baskerville (link)
+	Common system cuts lack crispness of original Baskerville.
+	Baskerville 10, Ingeborg, Kingfisher
+	Century Schoolbook (link)
+	Tolerable A-list system font, but loose/broad (designed for children’s readers).
+	Century Supra, Miller, Harriet, Ingeborg
+	Georgia (link)
+	1990s screen-compromised Scotch Roman; looks chunky in print.
+	Miller, Century Supra, Harriet, Chronicle
+	Verdana (link)
+	Wide 1990s screen font; clunky on paper.
+	Hermes Maia, Concourse, Alright Sans, Sweet Sans, Breuer
+	Gill Sans (link)
+	Decent humanist sans, but better contemporary cuts exist.
+	Ideal Sans, Brandon Text, Verlag, Concourse
+	Cambria (link)
+	Fine on screen, but monotonous (“a skull-clutcher”) in print.
+	Guardian Egyptian, Elena, Skolar, Charter (free), Source Serif (free)
+	Calibri (link)
+	Rounded corners look soft/mushy in print; default Microsoft slop.
+	Concourse, Guardian Sans, Seravek, Fort
+	Minion (link)
+	Good design, but Adobe’s default since CS5—signals designer laziness.
+	Equity, Valkyrie, Century Supra, Lyon
+	Bad / “Skunked” Fonts (link)
+	Amateurish poseurs or dated clichés that hurt credibility immediately.
+	Never use: Papyrus, Bookman, Bodoni (for body text), Copperplate, MS Office scripts (Brush Script), Comic Sans.
+	
+
+  
+
+
+Visual reference: Curated font upgrade map, top free/open-license fonts, and the hard-ban list.
+5.3 Skill Blueprint Seeds (Collected from Session 5)
+1. Default-Font Hard Ban: Never output Times New Roman, Arial, Calibri, Cambria, Courier New, Papyrus, Bookman, Copperplate, or Office scripts in any polished document, web app, or PDF.
+2. Free-Font First-Tier Stack: When open-license/free fonts are required (web, open-source docs, sandbox PDFs), default to Charter or Source Serif (editorial serif), IBM Plex Sans / Cooper Hewitt (clean sans), and Fira Mono / IBM Plex Mono / Source Code Pro (code).
+3. No Screen-Hinted Fonts in Print: Avoid Georgia, Verdana, Cambria, and Calibri for printed documents or printable PDFs.
+
+
+Session 6: Page Layout (All 22 Sections)
+Completed: December 23, 2026
+6.1 Body Text, Alignment, Indents, Spacing & Margins
+* Body text (source): Always design body text first (font, point size, line spacing, line length). Strongly prefer serif for print body text; either serif or sans serif works well on modern high-DPI web screens.
+* Centered text (source): Use sparingly (“vanilla ice cream—safe but boring”). Acceptable for short titles, letterhead/business cards, or major section titles (Table of Contents). Never center whole paragraphs—both edges turn ragged and hard to align. When centering multi-line titles, use hard line breaks (Shift+Return) for balanced phrasing.
+* Justified text (source) & Hyphenation (source): Justification is optional (not a badge of professionalism), but hyphenation is mandatory whenever text is justified—otherwise rivers of white space appear. Never justify by stretching letter spacing! In word processors and web browsers (weak justification/hyphenation engines), left-aligned is usually cleaner. Suppress hyphenation in headings.
+* First-line indents (source) vs. Space between paragraphs (source): “Belts and suspenders”—use ONE, never both.
+   * First-line indent: 1–4× point size (12–48 pt at 12 pt; narrower columns use the low end). Optional on the very first paragraph. Never indent with spaces/tabs; avoid word-processor drop caps and unbulleted hanging indents.
+   * Space between paragraphs: 4–10 pt (roughly 50–100% of body point size). Prefer setting Space After consistently (remember adjacent before/after margins collapse to the larger value).
+* Line spacing (source), Line length (source) & Page margins (source):
+   * Line spacing: 120–145% of point size (“Exact” in Word; unitless 1.2–1.45 in CSS).
+   * Line length: 45–90 characters (2–3 lowercase alphabets). Always factor in indent depth so indented sections stay inside range.
+   * Page margins: 1 inch is too small on 8.5″ × 11″ paper (yields a 6.5″ typewriter line). Use 1.5″–2.0″ side margins in print, and generous side margins/max-width on the web. Never fear white space—work outward from the text.
+6.2 Block Quotes, Lists, Tables & Rules/Borders
+* Block quotations (source): Slightly reduce point size and line spacing; indent 0.5″–1.0″ on the left (optionally right too; 2–5em on web); omit outer quotation marks (redundant). Use sparingly—long block quotes invite readers to skip them.
+* Bulleted and numbered lists (source): Always use automated list tools (never manual bullets/numbers). Never use asterisks (*) as bullets. Keep bullets subtle (hollow bullets or small geometric dingbats often beat oversized solid dots); you may style the bullet/number in a contrasting font or slightly smaller size.
+* Tables (source) & Rules & borders (source):
+   * Default tables have two defects to fix immediately: turn ALL cell borders OFF first (let text form an implied grid; add back only 0.5–1 pt solid rules where truly needed to kill Tufte-style “chartjunk”), and increase cell padding/margins (start at 0.03″ and step up by 0.01″).
+   * Never use patterned/dashed borders or ASCII punctuation rules (---, stacked parentheses). Try whitespace before reaching for a rule; if placing a rule on a heading, put it above the heading so it separates the prior section rather than detaching the heading from its own text.
+
+
+  
+
+
+Visual reference: Belts-vs-suspenders paragraph signaling, 1.5–2.0 inch print margins, and chartjunk-free tables.
+6.3 Pagination Controls, Columns, Grids, Styles & The 9 Maxims
+* Widow and orphan control (source): Widow = last line stranded at top of next page (more distracting); Orphan = first line stranded at bottom of page. Enable only if causing visible trouble (otherwise bottom-of-page gaps can look worse). On the web, prevent single-word trailing lines with a nonbreaking space when critical.
+* Space above & below (source): The most elegant form of heading emphasis (silence as contrast). Put more space above a heading than below so it visually binds to the text it introduces.
+* Page break before (source), Keep lines together (source) & Keep with next paragraph (source):
+   * Build Page break before into major heading styles instead of manual page breaks.
+   * Always set Keep lines together + Keep with next paragraph on all headings (and use Keep lines together + hard line breaks on signature blocks so they travel as a single unbreakable unit).
+* Columns (source) & Grids (source): 2–3 columns work well on 8.5″ × 11″ print (4 is too many); align baselines across columns. Avoid multi-column long text on the web (indefinite page height forces awkward up-and-down scrolling—fine only for short single-screen link lists). Use invisible horizontal/vertical grids to align new elements to existing ones.
+* Paragraph & character styles (source): The DNA of consistent, fast typography. Whenever two elements share a role, use a style—named semantically by role (Block Quotation, not Caslon Bold 11.5pt), modifying built-in styles and using parent→child inheritance.
+* Maxims of page layout (source): (1) Body text first; (2) Divide page into foreground vs. background; (3) Adjust in smallest visible increments; (4) When in doubt, try it both ways visually; (5) Be consistent (same role = same look); (6) Relate every new element to existing ones via a grid; (7) Keep it simple; (8) Imitate good work you admire; (9) Don’t fear white space—work outward from the text, not inward from the page edges.
+
+
+  
+
+
+Visual reference: Pagination flow controls, semantic style automation, and Butterick’s 9 Maxims of Page Layout.
+6.4 Skill Blueprint Seeds (Collected from Session 6)
+1. Single Paragraph Signal: Enforce either first-line indent (1–4× point size) OR space between paragraphs (4–10 pt / 0.5–1em)—never both.
+2. Margins Follow Measure: Size print margins (1.5″–2.0″) and web containers (max-width: 60ch–72ch) outward from the 45–90 character target; never fear generous white space.
+3. Justification Requires Hyphenation: Default to left-aligned in web/word-processor outputs; only justify if automatic hyphenation is active and never stretch letter spacing.
+4. Chartjunk-Free Tables: Strip default gridlines first, add at most 0.5–1 pt solid horizontal rules, and apply generous cell padding (>= 0.03″ print / 8–12 px web). Place heading rules above headings, not below.
+5. Unbreakable Headings & Semantic Styles: Every heading style must carry space-above > space-below, keep-lines-together, keep-with-next, and hyphens: none, defined via semantic CSS classes / paragraph styles rather than inline overrides.
+
+
+Session 7: Sample Documents, Appendix & Selected Commentary
+Completed: December 23, 2026
+Source Scope: Sample Documents, Afterword, Appendix, and Selected Commentary.
+7.1 Sample Documents — Format-Specific Recipes
+Butterick built every print before/after example in standard Microsoft Office (on Mac) to prove that strong typography does not require professional layout software (Sample Documents).
+
+
+* Research Papers & Memos (Research Memos): Replace the default 1″ margins, 12 pt Times New Roman, double spaces after periods, and underlined headings with generous 2″ side margins and 1.5″ top/bottom margins (~65 characters per line), smaller body point size, tighter line spacing, single spaces between sentences, smaller first-line indents, hyphenation enabled, a disciplined serif like Equity, zero underlining, and headings aligned with body paragraphs (+0.5 pt larger with clear space before and after).
+* Letterhead (Letterhead): The letter text is the foreground; the address block is background—never let an oversized header crush the letter. Replace centered Verdana and double paragraph signals with a clean two-column grid starting the letter near the top, pairing a crisp sans (Concourse) with a book serif (Equity). Production hierarchy: letterpress > offset > internet offset (process color) > DIY laser (use a pro font on smooth wove off-white/ivory cotton paper such as Crane’s Crest, and print the address block in a pale non-black tone like grayish-blue to avoid shiny laser-toner glare).
+* Business Cards (Business Cards): Avoid the “baseball-diamond layout” that scatters details into all four corners. Work outward from the text block, shrink and simplify (6–8 pt is fine in print), pair Equity with letterspaced small caps, and always print on thick professional stock—never flimsy perforated laser-printed cards or gimmicky stunt cards (sheet metal, oversized shapes).
+* Résumés (Résumés): Roughly 90% of résumés contain typos—proofread relentlessly and require reviewers to give at least 3 concrete edits. Preferred spelling is Résumé (Resumé is acceptable; Resume is wrong). Do not cram into 1 page unless required (students should stick to 1 page); 2 pages are fine if the highest-value credentials live on page 1, and 2-page printouts should use two separate sheets (not duplex). Shift visual weight from giant headings and gray boxes to substance (school and employer names immediately scannable), use gentler bullets, replace Calibri with Equity + Concourse, avoid colored/textured “résumé paper” (use business-letterhead paper), and always send a direct PDF.
+* Grids of Numbers (Grids of Numbers): Golden rule—align digits with the same numerical meaning vertically. Treat each data type distinctly: quantities right-aligned with uniform currency symbols, commas, decimal places, and leading zeros for values between 0 and 1; mixed-precision measurements aligned on decimal tabs; nominal IDs formatted by convention (ZIP codes left-aligned; phone numbers and invoice numbers right-aligned). Format column labels after numbers are locked, prefer tabular lining figures, and strip garish fills and heavy gridlines.
+* Presentations (Presentations): Optimize for room lighting. In a darkened room, use a pure #000000 black background with a thin sans serif (Concourse) in pale gray (start at 50% gray and brighten just until legible to minimize harsh glare). In a lit room, use a soft light-gray background or dark-gray type (simultaneous contrast makes pale gray read as crisp white). Turn OFF auto-fit text resizing, lock one consistent base point size across all slides (fitting ~12–15 lines), confine line width on widescreen canvases, avoid centered blocks, and drop list bullets whenever every item fits on a single line.
+* Websites & Responsive Web Design (Responsive Web Design): Maintain 45–90 characters per line across viewports via max-width or by scaling font size and container width together with vw. Avoid the CSS ch unit (it measures only the width of the 0 glyph, not average character width), and avoid triggering mobile layouts at wide desktop widths via rigid pixel breakpoints.
+
+
+  
+
+
+Figure 7.1 — Format-specific typography recipes across research papers, slides, numeric grids, websites, stationery, and résumés.
+7.2 Afterword & Practical Production Appendix
+In his Afterword, Butterick summarizes the entire book’s thesis: typography is neither “noodling with the Font menu” nor “making things pretty”—it is advocacy for readers and a practical tool for persuasion.
+
+
+Appendix Topic
+	Core Operational Rule
+	Typewriter Habits
+	Master 22-item ban list: eliminate straight quotes, 2 spaces after periods, -- dashes, (c)/(TM), ..., non-curly apostrophes, missing accents, multiple word spaces, tabs instead of tables, double carriage returns for vertical space, alphabetic math symbols, repeated-character rules, ignored ligatures, underlining, monospaced body text, all-caps abuse, 12 pt defaults, ignored kerning/letterspacing, excess centering, single/double line spacing, and 1″ margins.
+	How to Make a PDF
+	Never print-and-scan to PDF. Always export or print directly to PDF to preserve vector outlines, text searchability, crisp rendering, and small file size.
+	Word Font Embedding
+	Word only embeds TrueType (TTF) fonts (not OTF/PostScript), requires Editable/Installable fsType flags, and often synthesizes fake bold/italic on recipient machines—distribute finalized layouts as PDFs.
+	Printers & Paper
+	Laser printers beat inkjets for text (dry fused toner vs. spreading wet ink); licensed PostScript beats cheap PCL/emulation; always evaluate printers with black text samples rather than glossy color photos.
+	Identifying Fonts
+	Check book colophons, browser CSS Inspector / WhatFont, WhatTheFont, and Identifont, and inspect diagnostic glyphs (A, E, G, M, Q, R, S, a, e, f, g, r, s, t, &).
+	Em Sizing
+	An em equals the font’s point size (the vertical bounding box, not the width of capital M), explaining why two fonts at the exact same point size can appear noticeably different in visual size.
+	Screen-Reading Considerations
+	Human eyes resolve ~1–2 arcminutes (~143 DPI at 24″, ~286 DPI at 12″); modern 4K/Retina displays approach paper acuity, so keep printable PDFs print-optimized rather than dumbing them down for old low-DPI monitors.
+	Working with a Designer
+	Invest time vetting portfolios (own domain required), then stop micromanaging. Never request spec work, review real printed samples or live HTML rather than static Photoshop mockups, and keep approval groups tiny (“consensus kills”).
+	Copyright Status of Fonts
+	US copyright covers digital font software code (1992 Copyright Office rule; Adobe v. Southern Software), not raw letterform shapes; the foundry ecosystem runs on an honor system—always purchase proper licenses.
+	
+
+7.3 Selected Commentary — Sharp Stances & Myths Debunked
+* Are Two Spaces Better Than One? (Read Essay): No. The widely cited 2018 study only tested monospaced text on screens, found 0% speed gain for one-spacers, showed zero comprehension benefit, and even APA 7th Edition (updated 2022) now mandates one space after terminal punctuation.
+* Ligatures in Programming Fonts: Hell No (Read Essay): Rendering two ASCII characters like != as a single ≠ glyph contradicts actual Unicode code points (U+2260) and introduces silent, context-unaware semantic ambiguity whenever code is shared, taught, or published.
+* Drowning the “Crystal Goblet” (Read Essay): Rejects Beatrice Warde’s famous “invisible typography” metaphor. Text has no visual existence without typography; substance and presentation are inseparable, and good typography actively serves comprehension and persuasion.
+
+
+  
+
+
+Figure 7.2 — Production appendix rules and Butterick’s core commentary stances.
+7.4 Skill Blueprint Seeds (Session 7 → Session 8 Good Typography Skill)
+1. Format-Aware Recipe Switching: Apply distinct layout defaults by deliverable type (research docs: wide margins + serif; slides: lighting-aware contrast + locked base size + no auto-fit; numeric tables: meaning-aligned digits + tabular lining figures; résumés: 2-second scan hierarchy + direct PDF).
+2. 22-Point Typewriter-Habit Linter: Run an automatic pre-flight check against Butterick’s 22 banned typewriter habits before finalizing any document or web page.
+3. Distribution & Fidelity Gate: Default to direct vector PDF export for fixed-layout sharing (never scanned PDFs or Word font-embedding reliance), and keep printable PDFs print-optimized for modern high-DPI screens.
+4. Code Typography Guardrail: Keep programming/code snippets in crisp monospaced fonts with programming ligatures disabled so raw syntax stays unambiguous.
+5. Reader-Advocacy Final Check: Evaluate every finished layout on whether it reduces reader friction and elevates the substance—not whether it looks decorative or trendy.
+
+
+Session 8: Reusable Skill Compilation (Complete)
+Date Completed: Dec 23, 2026
+Saved Skill: practical-typography (active in your Skills Library)
+
+
+All 34 Skill Blueprint Seeds gathered across Sessions 1 through 7 of Matthew Butterick’s Practical Typography have been distilled into the reusable Practical Typography skill (practical-typography). The skill codifies the 7-step operational workflow:
+
+
+1. Body-Text-First Pillars: Print (10–12 pt) and web (15–25 px) sizing, 120–145% leading, 45–90 character measure, and medium-matched typefaces.
+2. Type Composition Hygiene: Curly prose quotes vs. straight code/primes, three-tier dash discipline, real symbols, single spaces, nonbreaking-space glue, true math/dimension operators, and collision-driven OpenType ligatures (with programming-font ligatures disabled).
+3. Restrained Formatting: Strict emphasis hygiene, tracked short all-caps, 2–3 level sentence-case headings, medium-aware color (#000 print vs. #222–#333 web), tabular lining figures, and a 2-font budget.
+4. Font Selection Guardrails: Hard-ban on sloppy defaults/clichés, curated free/open-license first-tier stack, and print-vs-screen font matching.
+5. Page Layout & Maxims: Single paragraph signal, margins outward from measure, hyphenation-gated justification, chartjunk-free tables, pagination controls, and semantic styles.
+6. Format-Specific Recipes: Tailored defaults for research papers, lighting-aware slide decks, numeric grids, résumés, letterhead/business cards, and direct vector PDF production.
+7. Pre-Flight Audit: Automated final check against Butterick’s 22 typewriter habits and reader-advocacy standards.

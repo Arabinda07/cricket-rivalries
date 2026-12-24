@@ -10,6 +10,7 @@ import { SyndicateProofPanel } from "@/src/components/SyndicateProofPanel";
 import { CorpusExplorer } from "@/src/components/CorpusExplorer";
 import { MatchupAuditSheet } from "@/src/components/MatchupAuditSheet";
 import { AuditProofsSheet } from "@/src/components/AuditProofsSheet";
+import { HairlineAccent } from "@/src/components/HairlineAccent";
 import type {
   EraMode,
   OverviewPayload,
@@ -355,7 +356,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleReplayIntro}
-              className="font-display text-[26px] leading-none font-bold tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 cursor-pointer"
+              className="broadsheet-wordmark text-[var(--foreground)] whitespace-nowrap shrink-0 cursor-pointer"
               title="Return to opening cover"
             >
               Franchise Circuit
@@ -446,9 +447,19 @@ export default function App() {
                   ))}
                 </div>
               </div>
-              <p className="text-center broadsheet-body text-[var(--muted-foreground)] pt-2">
-                Loading audited Cricsheet corpus (4.8M legal deliveries)...
-              </p>
+              <div className="pt-2 flex flex-col items-center gap-3 text-center">
+                <HairlineAccent
+                  figure="plot"
+                  surface="background"
+                  play
+                  intensity={0.3}
+                  label="Loading audited Cricsheet corpus overview"
+                  className="w-[140px]"
+                />
+                <p className="broadsheet-body text-[var(--muted-foreground)]">
+                  Loading audited Cricsheet corpus (4.8M legal deliveries)…
+                </p>
+              </div>
             </div>
           ) : overviewState.status === "error" ? (
             <div className="py-24 text-center space-y-4">
@@ -483,7 +494,7 @@ export default function App() {
                           <h2 className="broadsheet-tab-title text-[var(--foreground)]">
                             Franchise T20 has overtaken T20 Internationals for head-to-head rivalries
                           </h2>
-                          <p className="broadsheet-body text-[var(--muted-foreground)] mt-3.5 max-w-[64ch] tabular-nums">
+                          <p className="broadsheet-body text-[var(--muted-foreground)] mt-3.5 measure-prose tabular-nums">
                             Among cross-national pairs who actually faced each other in both formats ({era}),{" "}
                             <strong className="text-[var(--foreground)]">
                               {headline.bothT20FranchiseDominatedPct}%
@@ -507,12 +518,12 @@ export default function App() {
                           <p className="broadsheet-sm font-medium text-[var(--foreground)]/85">
                             Franchise T20 &gt; T20I (pairs in both)
                           </p>
-                          <p className="font-display text-[44px] sm:text-[48px] leading-[0.98] font-bold text-[var(--primary)] mt-3">
+                          <p className="broadsheet-kpi-lead text-[var(--primary)] mt-3">
                             {headline.bothT20FranchiseDominatedPct}%
                           </p>
                           <p className="broadsheet-sm text-[var(--muted-foreground)] mt-2.5">
                             {headline.bothT20FranchiseDominated.toLocaleString()} of{" "}
-                            {headline.bothT20Pairs.toLocaleString()} pairs (≥12B fr. &amp; &gt;0B T20I)
+                            {headline.bothT20Pairs.toLocaleString()}&nbsp;pairs (≥12B&nbsp;fr. &amp; &gt;0B&nbsp;T20I)
                           </p>
                         </div>
 
@@ -521,7 +532,7 @@ export default function App() {
                             <p className="broadsheet-sm text-[var(--muted-foreground)]">
                               Franchise &gt; all internationals (both)
                             </p>
-                            <p className="font-display text-[34px] leading-[1.04] font-bold text-[var(--foreground)] mt-2.5">
+                            <p className="broadsheet-kpi text-[var(--foreground)] mt-2.5">
                               {headline.bothFormatsFranchiseDominatedPct}%
                             </p>
                             <p className="broadsheet-sm text-[var(--muted-foreground)] mt-2">
@@ -534,11 +545,11 @@ export default function App() {
                             <p className="broadsheet-sm text-[var(--muted-foreground)]">
                               Cross-league rematch surge
                             </p>
-                            <p className="font-display text-[34px] leading-[1.04] font-bold text-[var(--signal-amber)] mt-2.5">
-                              {rematchSurgeMultiplier}x
+                            <p className="broadsheet-kpi text-[var(--signal-amber)] mt-2.5">
+                              {rematchSurgeMultiplier}×
                             </p>
                             <p className="broadsheet-sm text-[var(--muted-foreground)] mt-2">
-                              {rematches2011.toLocaleString()} in 2011 → {rematches2025.toLocaleString()} in 2025
+                              {rematches2011.toLocaleString()} in&nbsp;2011 → {rematches2025.toLocaleString()} in&nbsp;2025
                             </p>
                           </div>
 
@@ -546,11 +557,11 @@ export default function App() {
                             <p className="broadsheet-sm text-[var(--muted-foreground)]">
                               Flipped rivals &amp; teammates (≤12m)
                             </p>
-                            <p className="font-display text-[34px] leading-[1.04] font-bold text-[var(--foreground)] mt-2.5">
+                            <p className="broadsheet-kpi text-[var(--foreground)] mt-2.5">
                               {headline.pairsWith12mFlip.toLocaleString()}
                             </p>
                             <p className="broadsheet-sm text-[var(--muted-foreground)] mt-2">
-                              Out of {headline.totalFranchisePairs.toLocaleString()} indexed pairs
+                              Out of {headline.totalFranchisePairs.toLocaleString()}&nbsp;indexed pairs
                             </p>
                           </div>
                         </div>
@@ -584,47 +595,51 @@ export default function App() {
                     {/* Open 2-Card Editorial Directory to Tabs 2 & 3 */}
                     <section className="py-14 md:py-16 border-b border-[var(--border)]">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <button
-                          type="button"
-                          onClick={() => handleTabChange("rivals")}
-                          className="group text-left p-7 md:p-8 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-hover)] transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-6"
-                        >
+                        <div className="group p-7 md:p-8 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--border-hover)] transition-colors duration-150 flex flex-col justify-between gap-6">
                           <div>
                             <div className="flex items-center justify-between gap-3">
-                              <span className="font-display text-[24px] leading-tight font-bold text-[var(--foreground)]">
+                              <h3 className="broadsheet-card-title text-[var(--foreground)]">
                                 Rivals &amp; Teammates
-                              </span>
-                              <ArrowUpRight className="h-4 w-4 text-[var(--muted-foreground)] group-hover:text-[var(--primary)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                              </h3>
+                              <ArrowUpRight className="h-4 w-4 text-[var(--muted-foreground)] group-hover:text-[var(--primary)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                             </div>
-                            <p className="broadsheet-body text-[var(--muted-foreground)] mt-2.5 max-w-[48ch]">
+                            <p className="broadsheet-body text-[var(--muted-foreground)] mt-2.5 measure-card">
                               1,000-shuffle ownership proof (p=0.001) and exact playing-XI timelines where rivals flip into teammates within weeks.
                             </p>
                           </div>
-                          <span className="broadsheet-sm font-medium text-[var(--primary)]">
-                            Open ownership &amp; flip timelines
-                          </span>
-                        </button>
+                          <div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleTabChange("rivals")}
+                            >
+                              Open timelines
+                            </Button>
+                          </div>
+                        </div>
 
-                        <button
-                          type="button"
-                          onClick={() => handleTabChange("lookup")}
-                          className="group text-left p-7 md:p-8 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-hover)] transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-6"
-                        >
+                        <div className="group p-7 md:p-8 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--border-hover)] transition-colors duration-150 flex flex-col justify-between gap-6">
                           <div>
                             <div className="flex items-center justify-between gap-3">
-                              <span className="font-display text-[24px] leading-tight font-bold text-[var(--foreground)]">
+                              <h3 className="broadsheet-card-title text-[var(--foreground)]">
                                 Matchup Lookup
-                              </span>
-                              <ArrowUpRight className="h-4 w-4 text-[var(--muted-foreground)] group-hover:text-[var(--primary)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                              </h3>
+                              <ArrowUpRight className="h-4 w-4 text-[var(--muted-foreground)] group-hover:text-[var(--primary)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                             </div>
-                            <p className="broadsheet-body text-[var(--muted-foreground)] mt-2.5 max-w-[48ch]">
-                              Search all {overview.audit.totalFranchisePairs.toLocaleString()} pairs, filter by league or owner group, and export match-ID receipts.
+                            <p className="broadsheet-body text-[var(--muted-foreground)] mt-2.5 measure-card">
+                              Search all {overview.audit.totalFranchisePairs.toLocaleString()}&nbsp;pairs, filter by league or owner group, and export match-ID receipts.
                             </p>
                           </div>
-                          <span className="broadsheet-sm font-medium text-[var(--primary)]">
-                            Search every matchup
-                          </span>
-                        </button>
+                          <div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleTabChange("lookup")}
+                            >
+                              Search matchups
+                            </Button>
+                          </div>
+                        </div>
                       </div>
                     </section>
                   </div>
@@ -684,7 +699,7 @@ export default function App() {
               <p className="broadsheet-sm text-[var(--muted-foreground)] mt-1.5 tabular-nums">
                 {overview
                   ? `${overview.audit.totalFranchiseMatches.toLocaleString()} franchise matches + ${overview.audit.totalInternationalMatches.toLocaleString()} international matches · ${overview.audit.goldenChecksums.filter((c) => c.status === "pass").length}/${overview.audit.goldenChecksums.length} golden checksums & ${overview.audit.invariants.filter((i) => i.passed).length}/${overview.audit.invariants.length} invariants passed`
-                  : "11 Men's franchise leagues plus Men's Tests, ODIs, and T20Is"}
+                  : "11\u00a0Men’s franchise leagues plus Men’s Tests, ODIs, and T20Is"}
               </p>
             </div>
             <Button

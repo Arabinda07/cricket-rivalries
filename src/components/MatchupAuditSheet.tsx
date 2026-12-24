@@ -10,6 +10,7 @@ import {
 import { Button } from "@/src/components/ui/button";
 import { Separator } from "@/src/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/src/components/ui/tabs";
+import { HairlineAccent } from "@/src/components/HairlineAccent";
 import {
   buildReceiptCsv,
   CHART_THEME,
@@ -231,7 +232,7 @@ export function MatchupAuditSheet({
               ))}
             </div>
             <p className="text-center broadsheet-body text-[var(--muted-foreground)] pt-2">
-              Loading match-by-match Cricsheet audit receipt ({state.era})...
+              Loading match-by-match Cricsheet audit receipt ({state.era})…
             </p>
           </div>
         )}
@@ -298,7 +299,7 @@ export function MatchupAuditSheet({
                       aria-hidden="true"
                     />
                     <p>
-                      <strong>Cricsheet coverage note:</strong> Cricsheet excludes Men&apos;s Afghanistan international matches (0 Afghanistan fixtures across T20I, ODI, and Test feeds), so international balls for Afghan players are undercounted in this archive.
+                      <strong>Cricsheet coverage note:</strong> Cricsheet excludes Men&rsquo;s Afghanistan international matches (0&nbsp;Afghanistan fixtures across T20I, ODI, and Test feeds), so international balls for Afghan players are undercounted in this archive.
                     </p>
                   </div>
                 )}
@@ -307,40 +308,40 @@ export function MatchupAuditSheet({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[var(--border)] border border-[var(--border)] rounded-md overflow-hidden tabular-nums">
                   <div className="p-3.5 bg-[var(--secondary)]/65">
                     <p className="broadsheet-sm text-[var(--muted-foreground)]">Franchise</p>
-                    <p className="font-display text-[28px] leading-tight font-bold text-[var(--primary)] mt-0.5">
+                    <p className="broadsheet-kpi-drawer text-[var(--primary)] mt-0.5">
                       {pair.franchiseBalls}B
                     </p>
-                    <p className="text-[12px] font-data text-[var(--muted-foreground)]">
+                    <p className="broadsheet-caption font-data text-[var(--muted-foreground)]">
                       {pair.franchiseRuns}R · {pair.franchiseDismissals}W ({pair.rawSr.toFixed(1)} SR)
                     </p>
                   </div>
 
                   <div className="p-3.5 bg-[var(--secondary)]/65">
                     <p className="broadsheet-sm text-[var(--muted-foreground)]">International</p>
-                    <p className="font-display text-[28px] leading-tight font-bold text-[var(--foreground)] mt-0.5">
+                    <p className="broadsheet-kpi-drawer text-[var(--foreground)] mt-0.5">
                       {pair.intlBalls}B
                     </p>
-                    <p className="text-[12px] font-data text-[var(--muted-foreground)]">
-                      {pair.intlT20IBalls} T20I · {pair.intlOdiBalls} ODI · {pair.intlTestBalls} Test
+                    <p className="broadsheet-caption font-data text-[var(--muted-foreground)]">
+                      {pair.intlT20IBalls} T20I, {pair.intlOdiBalls} ODI, {pair.intlTestBalls} Test
                     </p>
                   </div>
 
                   <div className="p-3.5 bg-[var(--secondary)]/65">
                     <p className="broadsheet-sm text-[var(--muted-foreground)]">Leagues spread</p>
-                    <p className="font-display text-[28px] leading-tight font-bold text-[var(--foreground)] mt-0.5">
+                    <p className="broadsheet-kpi-drawer text-[var(--foreground)] mt-0.5">
                       {pair.effectiveLeagues.toFixed(2)}
                     </p>
-                    <p className="text-[12px] text-[var(--muted-foreground)]">
-                      Across {pair.leaguesCount} {pair.leaguesCount === 1 ? "league" : "leagues"} · {pair.franchiseSharePct.toFixed(1)}% fr.
+                    <p className="broadsheet-caption text-[var(--muted-foreground)]">
+                      Across {pair.leaguesCount}&nbsp;{pair.leaguesCount === 1 ? "league" : "leagues"} · {pair.franchiseSharePct.toFixed(1)}% fr.
                     </p>
                   </div>
 
                   <div className="p-3.5 bg-[var(--secondary)]/65">
                     <p className="broadsheet-sm text-[var(--muted-foreground)]">Runs vs. avg</p>
-                    <p className="font-display text-[28px] leading-tight font-bold text-[var(--foreground)] mt-0.5">
+                    <p className="broadsheet-kpi-drawer text-[var(--foreground)] mt-0.5">
                       {formatSigned(pair.raxEb, 1)}
                     </p>
-                    <p className="text-[12px] text-[var(--muted-foreground)]">
+                    <p className="broadsheet-caption text-[var(--muted-foreground)]">
                       {pair.roleFlips12m} flips/12m · {pair.teammateMatches} teammate / {pair.opponentMatches} opponent
                     </p>
                   </div>
@@ -348,7 +349,7 @@ export function MatchupAuditSheet({
 
                 {/* Competition Breakdown */}
                 <div>
-                  <h3 className="broadsheet-body font-semibold text-[var(--foreground)] mb-2.5">
+                  <h3 className="broadsheet-subhead text-[var(--foreground)] mb-2.5">
                     Competition breakdown ({sheetEra})
                   </h3>
                   {pair.leagueBreakdown.length === 0 ? (
@@ -392,7 +393,7 @@ export function MatchupAuditSheet({
                                       />
                                       {row.competition}
                                       {!row.isFranchise && (
-                                        <span className="text-[12px] text-[var(--muted-foreground)] font-normal">
+                                        <span className="broadsheet-caption text-[var(--muted-foreground)] font-normal">
                                           (Intl)
                                         </span>
                                       )}
@@ -409,7 +410,7 @@ export function MatchupAuditSheet({
                                           }}
                                         />
                                       </div>
-                                      <span className="font-data text-[12px] text-[var(--muted-foreground)] w-9 text-right">
+                                      <span className="font-data broadsheet-caption text-[var(--muted-foreground)] w-10 text-right">
                                         {sharePct.toFixed(0)}%
                                       </span>
                                     </div>
@@ -446,7 +447,7 @@ export function MatchupAuditSheet({
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                     <div>
-                      <h3 className="broadsheet-body font-semibold text-[var(--foreground)]">
+                      <h3 className="broadsheet-subhead text-[var(--foreground)]">
                         Verify every ball: match-by-match audit receipt
                       </h3>
                       <p className="broadsheet-sm text-[var(--muted-foreground)]">
@@ -500,7 +501,32 @@ export function MatchupAuditSheet({
                   </div>
 
                   <div className="border border-[var(--border)] rounded-md max-h-[380px] overflow-auto">
-                    <table className="w-full text-left border-collapse text-[12.5px] tabular-nums">
+                    {filteredReceipts.length === 0 ? (
+                      <div className="p-8 text-center space-y-3 bg-[var(--card)]">
+                        <HairlineAccent
+                          figure="sieve"
+                          label="No receipts match the selected format filter"
+                          intensity={0.35}
+                          className="w-[140px]"
+                        />
+                        <div>
+                          <p className="broadsheet-sm font-semibold text-[var(--foreground)]">
+                            No receipts in this category
+                          </p>
+                          <p className="broadsheet-sm text-[var(--muted-foreground)] mt-0.5">
+                            Switch back to all receipts to inspect every match record.
+                          </p>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => dispatch({ type: "SET_FILTER", filter: "all" })}
+                        >
+                          Show all receipts
+                        </Button>
+                      </div>
+                    ) : (
+                    <table className="w-full text-left border-collapse broadsheet-sm tabular-nums">
                       <thead className="sticky top-0 bg-[var(--secondary)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
                         <tr>
                           <th className="py-2.5 px-3 font-medium">Date</th>
@@ -517,7 +543,7 @@ export function MatchupAuditSheet({
                           return (
                             <tr
                               key={`${r.matchId}-${r.role}-${i}`}
-                              className="hover:bg-[var(--surface-hover)]/55 transition-colors duration-150"
+                              className="hover:bg-[var(--surface-hover)]/75 transition-colors duration-150"
                             >
                               <td className="py-2.5 px-3 whitespace-nowrap font-data text-[var(--foreground)]">
                                 {r.date}
@@ -567,6 +593,7 @@ export function MatchupAuditSheet({
                         })}
                       </tbody>
                     </table>
+                    )}
                   </div>
                 </div>
               </div>

@@ -56,20 +56,20 @@ export function FamiliarityForestChart({
   return (
     <section className="py-14 md:py-16 border-b border-[var(--border)]">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4">
-        <div className="max-w-3xl">
+        <div className="max-w-2xl">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h3 className="broadsheet-heading text-[var(--foreground)]">
+            <h2 className="broadsheet-heading text-[var(--foreground)]">
               What we tested and found flat: does facing a bowler 100+ times help batters or bowlers?
-            </h3>
+            </h2>
           </div>
-          <p className="broadsheet-body text-[var(--muted-foreground)] max-w-[72ch] mt-2">
+          <p className="broadsheet-body text-[var(--muted-foreground)] measure-prose mt-2">
             Common cricket wisdom claims batters or bowlers eventually &ldquo;figure each other out&rdquo; after repeated rematches. Once we strip out survivorship bias (tracking only the exact same{" "}
             <strong className="text-[var(--foreground)]">
               {familiarity.cohortPairCount.toLocaleString()}
             </strong>{" "}
-            pairs with ≥{familiarity.cohortMinBalls}B from ball 1 onward) and adjust for innings phase and league scoring rates, every exposure band&apos;s 95% confidence interval crosses zero—and only{" "}
+            pairs with ≥{familiarity.cohortMinBalls}B from ball&nbsp;1 onward) and adjust for innings phase and league scoring rates, every exposure band&rsquo;s 95%&nbsp;confidence interval crosses zero—and only{" "}
             <strong className="text-[var(--foreground)]">{pairsAt151}</strong>{" "}
-            {pairsAt151 === 1 ? "pair" : "pairs"} in the entire {era} archive ever reach 151+ balls. Familiarity does not reliably bend scoring or wicket rates.
+            {pairsAt151 === 1 ? "pair" : "pairs"} in the entire {era} archive ever reach 151+&nbsp;balls. Familiarity does not reliably bend scoring or wicket rates.
           </p>
         </div>
 
@@ -90,32 +90,38 @@ export function FamiliarityForestChart({
       <div className="mt-4 border border-[var(--border)] bg-[var(--card)] rounded-md overflow-hidden">
         <div className="px-5 py-3 border-b border-[var(--border)] bg-[var(--secondary)] flex flex-wrap items-center justify-between gap-3 broadsheet-sm">
           {hoveredBucket ? (
-            <span className="text-[var(--foreground)] tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[var(--foreground)] tabular-nums">
               <strong className="text-[var(--primary)]">
                 {cleanBandLabel(hoveredBucket.label)}
-              </strong>{" "}
-              · {hoveredBucket.distinctPairs.toLocaleString()}{" "}
-              {hoveredBucket.distinctPairs === 1 ? "pair" : "pairs"} (
-              {hoveredBucket.deliveries.toLocaleString()} balls) · Raw SR{" "}
-              <span className="font-data font-semibold">
-                {hoveredBucket.rawSr.toFixed(1)}
-              </span>{" "}
-              vs. expected{" "}
-              <span className="font-data">
-                {hoveredBucket.expectedSr.toFixed(1)}
-              </span>{" "}
-              · Dot balls{" "}
-              <span className="font-data">
-                {hoveredBucket.dotBallPct.toFixed(1)}%
+              </strong>
+              <span>
+                {hoveredBucket.distinctPairs.toLocaleString()}{" "}
+                {hoveredBucket.distinctPairs === 1 ? "pair" : "pairs"} ({hoveredBucket.deliveries.toLocaleString()} balls)
               </span>
-            </span>
+              <span>
+                Raw SR{" "}
+                <span className="font-data font-semibold">
+                  {hoveredBucket.rawSr.toFixed(1)}
+                </span>{" "}
+                vs. expected{" "}
+                <span className="font-data">
+                  {hoveredBucket.expectedSr.toFixed(1)}
+                </span>
+              </span>
+              <span>
+                Dot balls{" "}
+                <span className="font-data">
+                  {hoveredBucket.dotBallPct.toFixed(1)}%
+                </span>
+              </span>
+            </div>
           ) : (
             <span className="text-[var(--muted-foreground)]">
               Horizontal bars show 95% confidence intervals around the point estimate. Every band crosses the dashed{" "}
               <strong className="text-[var(--foreground)]">0 (no effect)</strong> line.
             </span>
           )}
-          <span className="text-[12px] font-data text-[var(--muted-foreground)] shrink-0">
+          <span className="broadsheet-caption font-data text-[var(--muted-foreground)] shrink-0">
             {metric === "rax" ? "Runs / 100 balls vs. baseline" : "Wickets / 100 balls vs. baseline"}
           </span>
         </div>
@@ -132,8 +138,9 @@ export function FamiliarityForestChart({
               x={8}
               y={16}
               fill={CHART_THEME.muted}
-              fontSize="11"
+              fontSize="11.5"
               fontWeight="600"
+              letterSpacing="0.06em"
               fontFamily={CHART_FONTS.sans}
             >
               EXPOSURE BAND
@@ -143,7 +150,7 @@ export function FamiliarityForestChart({
               y={16}
               textAnchor="end"
               fill={CHART_THEME.muted}
-              fontSize="11"
+              fontSize="11.5"
               fontFamily={CHART_FONTS.sans}
             >
               {metric === "rax" ? "← Bowler edge" : "← Fewer wickets"}
@@ -153,7 +160,7 @@ export function FamiliarityForestChart({
               y={16}
               textAnchor="start"
               fill={CHART_THEME.muted}
-              fontSize="11"
+              fontSize="11.5"
               fontFamily={CHART_FONTS.sans}
             >
               {metric === "rax" ? "Batter edge →" : "More wickets →"}
@@ -163,8 +170,9 @@ export function FamiliarityForestChart({
               y={16}
               textAnchor="end"
               fill={CHART_THEME.muted}
-              fontSize="11"
+              fontSize="11.5"
               fontWeight="600"
+              letterSpacing="0.06em"
               fontFamily={CHART_FONTS.sans}
             >
               {metric === "rax" ? "RAX ± 95% CI · SAMPLE" : "WAX ± 95% CI · SAMPLE"}
@@ -350,7 +358,7 @@ export function FamiliarityForestChart({
                       y={y - 7}
                       textAnchor={val > 0 ? "end" : "start"}
                       fill={CHART_THEME.amber}
-                      fontSize="10.5"
+                      fontSize="11"
                       fontFamily={CHART_FONTS.mono}
                     >
                       off-scale (n={b.distinctPairs})

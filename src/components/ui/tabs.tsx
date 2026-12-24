@@ -188,7 +188,7 @@ export function TabsList({
         ) : (
           <span
             aria-hidden="true"
-            className="tab-indicator pointer-events-none absolute top-1 bottom-1 left-0 rounded-sm bg-[var(--surface-hover)] border border-[var(--border-active)]"
+            className="tab-indicator pointer-events-none absolute top-1 bottom-1 left-0 rounded-sm bg-[var(--segment-active)] border border-[var(--border-active)]"
             style={{
               width: `${indicator.width}px`,
               transform: `translate3d(${indicator.left}px, 0, 0)`,

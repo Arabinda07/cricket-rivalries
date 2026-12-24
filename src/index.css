@@ -1,3 +1,5 @@
+/* Hallmark · app · editorial · custom warm-paper broadsheet · scope: app */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: E, tightening scrollbar-safe cover frame and multi-dot metadata rows */
 @import "tailwindcss";
 @import "../design-tokens.css";
 
@@ -28,8 +30,8 @@
     font-family: var(--font-sans);
     font-size: 16px;
     scroll-behavior: smooth;
-    color-scheme: dark;
-    scrollbar-color: var(--input) var(--background);
+    color-scheme: light;
+    scrollbar-color: var(--border-active) var(--background);
     scrollbar-width: thin;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -41,7 +43,19 @@
     font-size: var(--text-body);
     line-height: var(--leading-body);
     letter-spacing: var(--tracking-body);
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1;
     margin: 0;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
   }
 
   * {
@@ -57,7 +71,7 @@
   textarea,
   select {
     caret-color: var(--primary);
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   option {
@@ -73,15 +87,18 @@
 
 .font-display {
   font-family: var(--font-display);
+  font-kerning: normal;
 }
 
 .font-data {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-variant-ligatures: none;
+  font-feature-settings: "tnum" 1, "lnum" 1, "liga" 0, "calt" 0;
 }
 
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .broadsheet-tab-title {
@@ -98,8 +115,49 @@
   font-size: var(--text-heading);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
-  font-weight: 700;
+  font-weight: 600;
   text-wrap: balance;
+}
+
+.broadsheet-wordmark {
+  font-family: var(--font-display);
+  font-size: var(--text-wordmark);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  font-weight: 700;
+}
+
+.broadsheet-card-title {
+  font-family: var(--font-display);
+  font-size: var(--text-card-title);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.broadsheet-kpi-lead {
+  font-family: var(--font-display);
+  font-size: var(--text-kpi-lead);
+  line-height: var(--leading-kpi-lead);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.broadsheet-kpi {
+  font-family: var(--font-display);
+  font-size: var(--text-kpi);
+  line-height: var(--leading-kpi);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.broadsheet-kpi-drawer {
+  font-family: var(--font-display);
+  font-size: var(--text-kpi-drawer);
+  line-height: var(--leading-kpi);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .broadsheet-body {
@@ -114,14 +172,41 @@
   letter-spacing: var(--tracking-body);
 }
 
-/* Subtle nocturnal loading pulse band */
+.broadsheet-caption {
+  font-size: var(--text-caption);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-body);
+}
+
+.broadsheet-input {
+  font-size: var(--text-input);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-body);
+}
+
+.broadsheet-subhead {
+  font-size: var(--text-body);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.measure-prose {
+  max-width: var(--measure-prose);
+}
+
+.measure-card {
+  max-width: var(--measure-card);
+}
+
+/* Subtle loading pulse band */
 @keyframes stadium-pulse {
   0%,
   100% {
-    opacity: 0.45;
+    opacity: 0.5;
   }
   50% {
-    opacity: 0.85;
+    opacity: 0.9;
   }
 }
 
@@ -129,13 +214,15 @@
   animation: stadium-pulse 1.6s ease-in-out infinite;
 }
 
-/* Shared 16:9 cover-locked coordinate space for 2.5D parallax planes */
+/* Shared cover-locked coordinate space for 2.5D parallax planes (avoids 100vw scrollbar overflow) */
 .parallax-stage-frame {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: max(100vw, calc(100dvh * 16 / 9));
-  height: max(100dvh, calc(100vw * 9 / 16));
+  width: 100%;
+  height: 100%;
+  min-width: calc(100dvh * 16 / 9);
+  min-height: 100dvh;
   transform: translate3d(-50%, -50%, 0);
   overflow: hidden;
 }
@@ -233,7 +320,9 @@
   animation: tab-panel-in var(--duration-fast) var(--ease-out-quint);
 }
 
-/* Respectful reduced-motion: disable spatial motion & pulses while preserving calm state feedback */
+/* Astryx reduced-motion pattern (https://github.com/meta/astryx — MIT):
+   No spatial travel, scaling, or springing under prefers-reduced-motion;
+   cross-fade opacity only at <= 200ms. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -241,7 +330,7 @@
 
   .loading-shimmer {
     animation: none;
-    opacity: 0.7;
+    opacity: 0.72;
   }
 
   .tab-indicator {
@@ -253,10 +342,10 @@
   }
 
   .sheet-content[data-state="open"] {
-    animation: sheet-overlay-in 120ms ease-out forwards;
+    animation: sheet-overlay-in 160ms ease-out forwards;
   }
 
   .sheet-content[data-state="closed"] {
-    animation: sheet-overlay-out 100ms ease-out forwards;
+    animation: sheet-overlay-out 120ms ease-out forwards;
   }
 }

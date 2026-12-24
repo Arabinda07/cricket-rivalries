@@ -42,10 +42,10 @@ export function AuditProofsSheet({
         <SheetHeader className="text-left space-y-3">
           <div className="space-y-1.5">
             <SheetTitle className="broadsheet-heading text-[var(--foreground)]">
-              External Verification, Invariants &amp; Cricsheet Coverage
+              External verification, invariants &amp; Cricsheet coverage
             </SheetTitle>
             <SheetDescription className="broadsheet-sm text-[var(--muted-foreground)] tabular-nums">
-              Built directly from {audit.totalMatchesIngested.toLocaleString()} raw Cricsheet match JSON files ({audit.totalLegalDeliveries.toLocaleString()} legal deliveries across 11 Men&apos;s franchise leagues and 3 international formats).
+              Built directly from {audit.totalMatchesIngested.toLocaleString()}&nbsp;raw Cricsheet match JSON files ({audit.totalLegalDeliveries.toLocaleString()}&nbsp;legal deliveries across 11&nbsp;Men&rsquo;s franchise leagues and 3&nbsp;international formats).
             </SheetDescription>
           </div>
 
@@ -80,7 +80,7 @@ export function AuditProofsSheet({
               className="tab-panel-enter"
             >
               <div className="flex items-baseline justify-between gap-2 mb-2.5">
-                <h3 className="broadsheet-body font-semibold text-[var(--foreground)]">
+                <h3 className="broadsheet-subhead text-[var(--foreground)]">
                   Golden-checksum external reconciliation ({passedChecksums}/{audit.goldenChecksums.length} passed)
                 </h3>
                 <span className="broadsheet-sm text-[var(--primary)] font-semibold whitespace-nowrap">
@@ -91,7 +91,7 @@ export function AuditProofsSheet({
                 Every corpus build runs an automated test asserting exact delivery parity against independent completed-career IPL, multi-league, and ICC benchmarks under Laws-of-Cricket scoring (excluding wides, including no-balls, separating Super Overs).
               </p>
               <div className="border border-[var(--border)] rounded-md overflow-hidden overflow-x-auto">
-                <table className="w-full text-left border-collapse text-[12.5px] tabular-nums">
+                <table className="w-full text-left border-collapse broadsheet-sm tabular-nums">
                   <thead>
                     <tr className="border-b border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)]">
                       <th className="py-2.5 px-3 font-medium">Benchmark matchup</th>
@@ -117,7 +117,9 @@ export function AuditProofsSheet({
                           {chk.computedBalls} / {chk.computedRuns} / {chk.computedDismissals}
                         </td>
                         <td className="py-2.5 px-2.5 text-right font-data text-[var(--muted-foreground)] whitespace-nowrap">
-                          {chk.ballDrift >= 0 ? `+${chk.ballDrift}B` : `${chk.ballDrift}B`}
+                          {chk.ballDrift >= 0
+                            ? `+${chk.ballDrift}B`
+                            : `−${Math.abs(chk.ballDrift)}B`}
                         </td>
                         <td className="py-2.5 px-3 text-right font-data whitespace-nowrap">
                           <span
@@ -127,7 +129,7 @@ export function AuditProofsSheet({
                                 : "font-semibold text-[var(--signal-rose)]"
                             }
                           >
-                            {chk.status.toUpperCase()}
+                            {chk.status === "pass" ? "Pass" : "Fail"}
                           </span>
                         </td>
                       </tr>
@@ -147,7 +149,7 @@ export function AuditProofsSheet({
               aria-labelledby="audit-tab-invariants"
               className="tab-panel-enter"
             >
-              <h3 className="broadsheet-body font-semibold text-[var(--foreground)] mb-3">
+              <h3 className="broadsheet-subhead text-[var(--foreground)] mb-3">
                 Automated Laws-of-Cricket invariants
               </h3>
               <div className="divide-y divide-[var(--border)] border border-[var(--border)] rounded-md overflow-hidden bg-[var(--card)]">
@@ -182,11 +184,11 @@ export function AuditProofsSheet({
               className="tab-panel-enter space-y-6"
             >
               <div>
-                <h3 className="broadsheet-body font-semibold text-[var(--foreground)] mb-2.5">
+                <h3 className="broadsheet-subhead text-[var(--foreground)] mb-2.5">
                   Ingested Cricsheet league coverage (11 franchise + 3 international)
                 </h3>
                 <div className="border border-[var(--border)] rounded-md overflow-hidden overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-[12.5px] tabular-nums">
+                  <table className="w-full text-left border-collapse broadsheet-sm tabular-nums">
                     <thead>
                       <tr className="border-b border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)]">
                         <th className="py-2.5 px-3 font-medium">Competition</th>
@@ -215,7 +217,7 @@ export function AuditProofsSheet({
                             </span>
                           </td>
                           <td className="py-2.5 px-2.5 font-data text-[var(--muted-foreground)] whitespace-nowrap">
-                            {lg.earliestDate.slice(0, 4)}–{lg.latestDate.slice(0, 4)}
+                            {lg.earliestDate.slice(0, 4)} to {lg.latestDate.slice(0, 4)}
                           </td>
                           <td className="py-2.5 px-2.5 text-right font-data text-[var(--foreground)] whitespace-nowrap">
                             {lg.ingestedMatches.toLocaleString()} / {lg.expectedMatches.toLocaleString()}
@@ -234,7 +236,7 @@ export function AuditProofsSheet({
                             {intl.name} ({intl.code})
                           </td>
                           <td className="py-2.5 px-2.5 font-data text-[var(--muted-foreground)] whitespace-nowrap">
-                            {intl.earliestDate.slice(0, 4)}–{intl.latestDate.slice(0, 4)}
+                            {intl.earliestDate.slice(0, 4)} to {intl.latestDate.slice(0, 4)}
                           </td>
                           <td className="py-2.5 px-2.5 text-right font-data text-[var(--foreground)] whitespace-nowrap">
                             {intl.ingestedMatches.toLocaleString()}
@@ -255,7 +257,7 @@ export function AuditProofsSheet({
               <Separator />
 
               <div>
-                <h3 className="broadsheet-body font-semibold text-[var(--foreground)] mb-2">
+                <h3 className="broadsheet-subhead text-[var(--foreground)] mb-2">
                   Known Cricsheet coverage gaps &amp; quarantined leagues
                 </h3>
                 <div className="divide-y divide-[var(--border)] border border-[var(--border)] rounded-md overflow-hidden bg-[var(--secondary)]/45">
