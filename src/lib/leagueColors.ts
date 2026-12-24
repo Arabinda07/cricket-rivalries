@@ -1,6 +1,7 @@
 import type {
   CompetitionCode,
   ConglomerateId,
+  EraMode,
   MatchReceiptRow,
 } from "@/src/types/corpus";
 
@@ -124,6 +125,10 @@ export function formatSigned(val: number, decimals = 1): string {
   if (val > 0) return `+${fixed}`;
   if (val < 0) return `−${fixed}`;
   return fixed;
+}
+
+export function formatEraLabel(era: EraMode): string {
+  return era.replace("-", "–");
 }
 
 export function espcricinfoMatchUrl(matchId: string): string | null {

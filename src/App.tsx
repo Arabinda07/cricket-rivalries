@@ -11,6 +11,7 @@ import { CorpusExplorer } from "@/src/components/CorpusExplorer";
 import { MatchupAuditSheet } from "@/src/components/MatchupAuditSheet";
 import { AuditProofsSheet } from "@/src/components/AuditProofsSheet";
 import { HairlineAccent } from "@/src/components/HairlineAccent";
+import { formatEraLabel } from "@/src/lib/leagueColors";
 import type {
   EraMode,
   OverviewPayload,
@@ -495,7 +496,7 @@ export default function App() {
                             Franchise T20 has overtaken T20 Internationals for head-to-head rivalries
                           </h2>
                           <p className="broadsheet-body text-[var(--muted-foreground)] mt-3.5 measure-prose tabular-nums">
-                            Among cross-national pairs who actually faced each other in both formats ({era}),{" "}
+                            Among cross-national pairs who actually faced each other in both formats ({formatEraLabel(era)}),{" "}
                             <strong className="text-[var(--foreground)]">
                               {headline.bothT20FranchiseDominatedPct}%
                             </strong>{" "}
@@ -694,7 +695,7 @@ export default function App() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-7 border-b border-[var(--border)]">
             <div>
               <p className="broadsheet-body font-semibold text-[var(--foreground)]">
-                Primary Cricsheet ball-by-ball audit (2008-2026)
+                Primary Cricsheet ball-by-ball audit (2008–2026)
               </p>
               <p className="broadsheet-sm text-[var(--muted-foreground)] mt-1.5 tabular-nums">
                 {overview
@@ -720,7 +721,7 @@ export default function App() {
               rel="noopener noreferrer"
               className="hover:text-[var(--primary)] hover:underline transition-colors duration-150"
             >
-              Copyright @Arabinda
+              ©&nbsp;2026 Arabinda
             </a>
             <div className="flex items-center gap-5">
               <button

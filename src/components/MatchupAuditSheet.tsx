@@ -16,6 +16,7 @@ import {
   CHART_THEME,
   COMPETITION_COLORS,
   espcricinfoMatchUrl,
+  formatEraLabel,
   formatSigned,
 } from "@/src/lib/leagueColors";
 import type { EraMode, PairDossierResponse } from "@/src/types/corpus";
@@ -232,7 +233,7 @@ export function MatchupAuditSheet({
               ))}
             </div>
             <p className="text-center broadsheet-body text-[var(--muted-foreground)] pt-2">
-              Loading match-by-match Cricsheet audit receipt ({state.era})…
+              Loading match-by-match Cricsheet audit receipt ({formatEraLabel(state.era)})…
             </p>
           </div>
         )}
@@ -268,7 +269,7 @@ export function MatchupAuditSheet({
                     <SheetDescription className="broadsheet-sm text-[var(--muted-foreground)] tabular-nums mt-1">
                       {pair.batterCountry} vs. {pair.bowlerCountry}
                       {pair.firstDate && pair.lastDate
-                        ? ` · ${pair.firstDate.slice(0, 4)}-${pair.lastDate.slice(0, 4)}`
+                        ? ` · ${pair.firstDate.slice(0, 4)}–${pair.lastDate.slice(0, 4)}`
                         : ""}
                       {pair.crossoverYear
                         ? ` · Franchise overtook international in ${pair.crossoverYear}`
@@ -350,11 +351,11 @@ export function MatchupAuditSheet({
                 {/* Competition Breakdown */}
                 <div>
                   <h3 className="broadsheet-subhead text-[var(--foreground)] mb-2.5">
-                    Competition breakdown ({sheetEra})
+                    Competition breakdown ({formatEraLabel(sheetEra)})
                   </h3>
                   {pair.leagueBreakdown.length === 0 ? (
                     <p className="broadsheet-sm text-[var(--muted-foreground)] border border-[var(--border)] rounded-md p-4 bg-[var(--secondary)]/45">
-                      No head-to-head deliveries recorded in {sheetEra}. Switch to 2008-2026 above to inspect earlier career matches.
+                      No head-to-head deliveries recorded in {formatEraLabel(sheetEra)}. Switch to 2008–2026 above to inspect earlier career matches.
                     </p>
                   ) : (() => {
                     const totalBreakdownBalls = Math.max(

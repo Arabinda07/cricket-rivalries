@@ -622,7 +622,7 @@ export function SyndicateProofPanel({
           </div>
           <div className="lg:col-span-5 flex lg:justify-end">
             <p className="broadsheet-sm text-[var(--muted-foreground)] lg:text-right tabular-nums">
-              Fixed cohort (2021 to 2026 permutation test)
+              Fixed cohort (2021–2026 permutation test)
               <span className="block text-[var(--foreground)]/80 mt-0.5">
                 {permutationTrials.toLocaleString()}&nbsp;stratified roster shuffles
               </span>
@@ -668,10 +668,10 @@ export function SyndicateProofPanel({
         <div className="mt-6 border border-[var(--border)] bg-[var(--card)] rounded-md overflow-hidden">
           <div className="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--secondary)] flex flex-wrap items-center justify-between gap-3">
             <span className="broadsheet-sm font-semibold text-[var(--foreground)]">
-              Largest cross-league franchise owner clashes (2008-2026)
+              Largest cross-league franchise owner clashes (2008–2026)
             </span>
             <span className="broadsheet-sm text-[var(--muted-foreground)]">
-              Click any headline pair to open its 2008-2026 match-by-match receipt
+              Click any headline pair to open its 2008–2026 match-by-match receipt
             </span>
           </div>
           <div className="overflow-x-auto">

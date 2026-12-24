@@ -7,7 +7,8 @@ Canonical repository guidance for people and coding agents working on **Franchis
 - `DESIGN.md` documents semantic intent and component contracts and must remain strictly value-free.
 - Always run `npm run lint` (`tsc --noEmit && tsx scripts/design-lint.ts`) after UI changes.
 - Keep `data/corpus.sqlite` and `public/overview.json` synchronized via `npm run ingest` / `npm run verify` when touching corpus logic.
-- Footer copyright line must remain `Copyright @Arabinda` linked to `https://arabinda07.github.io/`.
+- Footer copyright line must remain `© 2026 Arabinda` (with nonbreaking space after `©`) linked to `https://arabinda07.github.io/`.
+- Visible year ranges intentionally standardize on en dashes (`–`) per Matthew Butterick’s *Practical Typography* (taking precedence over Hallmark’s Gate 19 en-dash flag).
 
 ---
 

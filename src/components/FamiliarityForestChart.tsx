@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/src/components/ui/tabs";
-import { CHART_FONTS, CHART_THEME, formatSigned } from "@/src/lib/leagueColors";
+import { CHART_FONTS, CHART_THEME, formatEraLabel, formatSigned } from "@/src/lib/leagueColors";
 import type { EraMode, FamiliaritySeries } from "@/src/types/corpus";
 
 interface FamiliarityForestChartProps {
@@ -69,7 +69,7 @@ export function FamiliarityForestChart({
             </strong>{" "}
             pairs with ≥{familiarity.cohortMinBalls}B from ball&nbsp;1 onward) and adjust for innings phase and league scoring rates, every exposure band&rsquo;s 95%&nbsp;confidence interval crosses zero—and only{" "}
             <strong className="text-[var(--foreground)]">{pairsAt151}</strong>{" "}
-            {pairsAt151 === 1 ? "pair" : "pairs"} in the entire {era} archive ever reach 151+&nbsp;balls. Familiarity does not reliably bend scoring or wicket rates.
+            {pairsAt151 === 1 ? "pair" : "pairs"} in the entire {formatEraLabel(era)} archive ever reach 151+&nbsp;balls. Familiarity does not reliably bend scoring or wicket rates.
           </p>
         </div>
 

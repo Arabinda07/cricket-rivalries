@@ -225,7 +225,7 @@ export function AuditProofsSheet({
                             </span>
                           </td>
                           <td className="py-2.5 px-2.5 font-data text-[var(--muted-foreground)] whitespace-nowrap">
-                            {lg.earliestDate.slice(0, 4)} to {lg.latestDate.slice(0, 4)}
+                            {lg.earliestDate.slice(0, 4)}–{lg.latestDate.slice(0, 4)}
                           </td>
                           <td className="py-2.5 px-2.5 text-right font-data text-[var(--foreground)] whitespace-nowrap">
                             {lg.ingestedMatches.toLocaleString()} / {lg.expectedMatches.toLocaleString()}
@@ -244,7 +244,7 @@ export function AuditProofsSheet({
                             {intl.name} ({intl.code})
                           </td>
                           <td className="py-2.5 px-2.5 font-data text-[var(--muted-foreground)] whitespace-nowrap">
-                            {intl.earliestDate.slice(0, 4)} to {intl.latestDate.slice(0, 4)}
+                            {intl.earliestDate.slice(0, 4)}–{intl.latestDate.slice(0, 4)}
                           </td>
                           <td className="py-2.5 px-2.5 text-right font-data text-[var(--foreground)] whitespace-nowrap">
                             {intl.ingestedMatches.toLocaleString()}

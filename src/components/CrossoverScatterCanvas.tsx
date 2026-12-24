@@ -4,6 +4,7 @@ import {
   CHART_FONTS,
   CHART_THEME,
   effectiveLeagueColor,
+  formatEraLabel,
   resolveCssToken,
 } from "@/src/lib/leagueColors";
 import type {
@@ -897,7 +898,7 @@ export function CrossoverScatterCanvas({
       {/* Summary Context Strip */}
       <div className="px-5 py-3 border-b border-[var(--border)] bg-[var(--secondary)] flex flex-wrap items-center justify-between gap-3 min-h-[44px]">
         <p className="broadsheet-sm text-[var(--foreground)] tabular-nums">
-          Top {filtered.length.toLocaleString()}&nbsp;plotted rivalries ({era}):{" "}
+          Top {filtered.length.toLocaleString()}&nbsp;plotted rivalries ({formatEraLabel(era)}):{" "}
           <strong className="text-[var(--primary)]">
             {bothPairs.length > 0
               ? `${((bothPlayedFrDom / bothPairs.length) * 100).toFixed(1)}%`
