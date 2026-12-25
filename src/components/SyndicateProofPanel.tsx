@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Info } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
+import {
+  fetchCorpusStatus,
+  formatNetworkFailure,
+  getFallbackPairDossier,
+  parseApiJsonResponse,
+} from "@/src/lib/fallbackCorpus";
 import {
   CHART_FONTS,
   CHART_THEME,
@@ -10,6 +16,7 @@ import {
 import type {
   CompetitionCode,
   ConglomerateClashRow,
+  CorpusStatusResponse,
   EraMode,
   MatchReceiptRow,
   PairDossierResponse,
@@ -50,6 +57,13 @@ interface TimelineFlipArc {
   isWithin12m: boolean;
 }
 
+interface TimelineFallbackNotice {
+  reason: string;
+  rebuilding: boolean;
+  stage: string;
+  elapsedSec: number;
+}
+
 /**
  * Explicit Spotlight Timeline State Machine:
  *   idle ──(SELECT_CACHED)──► ready
@@ -61,11 +75,22 @@ interface TimelineFlipArc {
  */
 type TimelineState =
   | { status: "idle" }
-  | { status: "loading"; pairKey: string; batterId: string; bowlerId: string; requestSeq: number }
+  | {
+      status: "loading";
+      pairKey: string;
+      batterId: string;
+      bowlerId: string;
+      requestSeq: number;
+      forceLive: boolean;
+      rebuildStatus: CorpusStatusResponse | null;
+    }
   | {
       status: "ready";
       pairKey: string;
+      batterId: string;
+      bowlerId: string;
       receipts: MatchReceiptRow[];
+      fallbackNotice: TimelineFallbackNotice | null;
       hoveredStintId: string | null;
       pinnedStintId: string | null;
     }
@@ -73,9 +98,22 @@ type TimelineState =
 
 type TimelineAction =
   | { type: "RESET" }
-  | { type: "SELECT_CACHED"; pairKey: string; receipts: MatchReceiptRow[] }
+  | {
+      type: "SELECT_CACHED";
+      pairKey: string;
+      batterId: string;
+      bowlerId: string;
+      receipts: MatchReceiptRow[];
+    }
   | { type: "SELECT_FETCH"; pairKey: string; batterId: string; bowlerId: string }
-  | { type: "FETCH_OK"; pairKey: string; receipts: MatchReceiptRow[] }
+  | {
+      type: "FETCH_OK";
+      pairKey: string;
+      receipts: MatchReceiptRow[];
+      fallbackNotice: TimelineFallbackNotice | null;
+    }
+  | { type: "UPDATE_STATUS"; status: CorpusStatusResponse }
+  | { type: "CLEAR_FALLBACK_NOTICE" }
   | { type: "FETCH_ERR"; pairKey: string; message: string }
   | { type: "RETRY" }
   | { type: "HOVER"; stintId: string | null }
@@ -90,7 +128,10 @@ function timelineReducer(state: TimelineState, action: TimelineAction): Timeline
       return {
         status: "ready",
         pairKey: action.pairKey,
+        batterId: action.batterId,
+        bowlerId: action.bowlerId,
         receipts: action.receipts,
+        fallbackNotice: null,
         hoveredStintId: null,
         pinnedStintId: null,
       };
@@ -102,6 +143,8 @@ function timelineReducer(state: TimelineState, action: TimelineAction): Timeline
         batterId: action.batterId,
         bowlerId: action.bowlerId,
         requestSeq: state.status === "loading" ? state.requestSeq + 1 : 1,
+        forceLive: false,
+        rebuildStatus: null,
       };
 
     case "FETCH_OK":
@@ -109,10 +152,35 @@ function timelineReducer(state: TimelineState, action: TimelineAction): Timeline
       return {
         status: "ready",
         pairKey: action.pairKey,
+        batterId: state.batterId,
+        bowlerId: state.bowlerId,
         receipts: action.receipts,
+        fallbackNotice: action.fallbackNotice,
         hoveredStintId: null,
         pinnedStintId: null,
       };
+
+    case "UPDATE_STATUS":
+      if (state.status === "loading") {
+        return { ...state, rebuildStatus: action.status };
+      }
+      if (state.status === "ready" && state.fallbackNotice) {
+        return {
+          ...state,
+          fallbackNotice: {
+            ...state.fallbackNotice,
+            rebuilding: action.status.rebuilding,
+            stage: action.status.stage,
+            elapsedSec: action.status.elapsedSec,
+            reason: action.status.lastError ?? state.fallbackNotice.reason,
+          },
+        };
+      }
+      return state;
+
+    case "CLEAR_FALLBACK_NOTICE":
+      if (state.status !== "ready" || !state.fallbackNotice) return state;
+      return { ...state, fallbackNotice: null };
 
     case "FETCH_ERR":
       if (state.status !== "loading" || state.pairKey !== action.pairKey) return state;
@@ -125,13 +193,15 @@ function timelineReducer(state: TimelineState, action: TimelineAction): Timeline
       };
 
     case "RETRY":
-      if (state.status !== "error") return state;
+      if (state.status !== "error" && state.status !== "ready") return state;
       return {
         status: "loading",
         pairKey: state.pairKey,
         batterId: state.batterId,
         bowlerId: state.bowlerId,
         requestSeq: 1,
+        forceLive: true,
+        rebuildStatus: null,
       };
 
     case "HOVER":
@@ -466,7 +536,13 @@ export function SyndicateProofPanel({
     const pairKey = `${activeSpotlight.batterId}|${activeSpotlight.bowlerId}`;
     const cached = cacheRef.current.get(pairKey);
     if (cached) {
-      dispatch({ type: "SELECT_CACHED", pairKey, receipts: cached });
+      dispatch({
+        type: "SELECT_CACHED",
+        pairKey,
+        batterId: activeSpotlight.batterId,
+        bowlerId: activeSpotlight.bowlerId,
+        receipts: cached,
+      });
     } else {
       dispatch({
         type: "SELECT_FETCH",
@@ -484,51 +560,121 @@ export function SyndicateProofPanel({
 
   useEffect(() => {
     if (timelineState.status !== "loading") return;
-    const { pairKey, batterId, bowlerId } = timelineState;
+    const { pairKey, batterId, bowlerId, forceLive } = timelineState;
     const controller = new AbortController();
 
     let cancelled = false;
-    let retryTimer: number | null = null;
-    let attempts = 0;
+    let pollTimer: number | null = null;
 
     const loadTimeline = async () => {
       try {
         const res = await fetch(
           `/api/pairs/${encodeURIComponent(batterId)}/${encodeURIComponent(bowlerId)}`,
-          { signal: controller.signal }
-        );
-        if (res.status === 503 && attempts < 12) {
-          attempts += 1;
-          retryTimer = window.setTimeout(() => {
-            if (!cancelled) void loadTimeline();
-          }, 5000);
-          return;
-        }
-        if (!res.ok) {
-          let detail = "Unable to load match-by-match flip timeline right now.";
-          try {
-            const errJson = (await res.json()) as { error?: string };
-            if (errJson?.error) detail = errJson.error;
-          } catch {
-            // Keep default message on non-JSON error bodies
+          {
+            signal: controller.signal,
+            cache: forceLive ? "no-store" : "default",
           }
-          throw new Error(detail);
-        }
-        const json = (await res.json()) as PairDossierResponse;
+        );
+        const json = await parseApiJsonResponse<PairDossierResponse>(
+          res,
+          "Unable to load match-by-match flip timeline"
+        );
         const franchiseOnly = json.receipts
           .filter((r) => r.isFranchise)
           .sort((a, b) => a.date.localeCompare(b.date));
         cacheRef.current.set(pairKey, franchiseOnly);
-        if (!cancelled) dispatch({ type: "FETCH_OK", pairKey, receipts: franchiseOnly });
+        if (!cancelled) {
+          dispatch({
+            type: "FETCH_OK",
+            pairKey,
+            receipts: franchiseOnly,
+            fallbackNotice: null,
+          });
+        }
       } catch (err) {
         if ((err as Error).name === "AbortError" || cancelled) return;
+        const liveErr = formatNetworkFailure(
+          err,
+          "Unable to load match-by-match flip timeline"
+        );
+
+        // Immediately serve bundled match receipts for all spotlight pairs
+        try {
+          const fallbackDossier = await getFallbackPairDossier(
+            batterId,
+            bowlerId,
+            "2008-2026"
+          );
+          if (cancelled) return;
+          if (fallbackDossier) {
+            const franchiseOnly = fallbackDossier.receipts
+              .filter((r) => r.isFranchise)
+              .sort((a, b) => a.date.localeCompare(b.date));
+            const st =
+              liveErr.rebuilding !== undefined
+                ? null
+                : await fetchCorpusStatus(controller.signal);
+            if (cancelled) return;
+            dispatch({
+              type: "FETCH_OK",
+              pairKey,
+              receipts: franchiseOnly,
+              fallbackNotice: {
+                reason: liveErr.message,
+                rebuilding: Boolean(liveErr.rebuilding ?? st?.rebuilding),
+                stage:
+                  liveErr.stage ??
+                  st?.stage ??
+                  "Rebuilding full SQLite index…",
+                elapsedSec: liveErr.elapsedSec ?? st?.elapsedSec ?? 0,
+              },
+            });
+            return;
+          }
+        } catch {
+          // Proceed to rebuild status check or surface exact live error
+        }
+
+        const statusNow = await fetchCorpusStatus(controller.signal);
+        if (cancelled) return;
+        if (statusNow?.rebuilding || liveErr.rebuilding) {
+          dispatch({
+            type: "UPDATE_STATUS",
+            status: statusNow ?? {
+              dbReady: false,
+              rebuilding: true,
+              stage: liveErr.stage ?? "Rebuilding full SQLite index…",
+              elapsedSec: liveErr.elapsedSec ?? 0,
+              lastError: liveErr.lastError ?? null,
+              pairsReady: 0,
+            },
+          });
+          pollTimer = window.setInterval(async () => {
+            const nextStatus = await fetchCorpusStatus(controller.signal);
+            if (cancelled || !nextStatus) return;
+            if (nextStatus.dbReady) {
+              if (pollTimer !== null) window.clearInterval(pollTimer);
+              dispatch({ type: "RETRY" });
+            } else if (!nextStatus.rebuilding) {
+              if (pollTimer !== null) window.clearInterval(pollTimer);
+              dispatch({
+                type: "FETCH_ERR",
+                pairKey,
+                message: nextStatus.lastError
+                  ? `Live receipt index unavailable: ${nextStatus.lastError}`
+                  : liveErr.message,
+              });
+            } else {
+              dispatch({ type: "UPDATE_STATUS", status: nextStatus });
+            }
+          }, 4000);
+          return;
+        }
+
         dispatch({
           type: "FETCH_ERR",
           pairKey,
-          message:
-            err instanceof Error && err.message
-              ? err.message
-              : "Unable to load match-by-match flip timeline right now.",
+          message: liveErr.message,
         });
       }
     };
@@ -537,10 +683,34 @@ export function SyndicateProofPanel({
 
     return () => {
       cancelled = true;
-      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      if (pollTimer !== null) window.clearInterval(pollTimer);
       controller.abort();
     };
   }, [loadKey]);
+
+  const hasFallbackNotice =
+    timelineState.status === "ready" && timelineState.fallbackNotice !== null;
+  useEffect(() => {
+    if (!hasFallbackNotice) return;
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const timer = window.setInterval(async () => {
+      const st = await fetchCorpusStatus(controller.signal);
+      if (cancelled || !st) return;
+      if (st.dbReady) {
+        dispatch({ type: "CLEAR_FALLBACK_NOTICE" });
+      } else {
+        dispatch({ type: "UPDATE_STATUS", status: st });
+      }
+    }, 4000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      controller.abort();
+    };
+  }, [hasFallbackNotice]);
 
   const totalTestedPairs = useMemo(
     () => syndicateGroups.reduce((sum, g) => sum + g.pairCount, 0),
@@ -907,13 +1077,52 @@ export function SyndicateProofPanel({
               )}
             </div>
 
+            {timelineState.status === "ready" && timelineState.fallbackNotice && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="px-5 py-2 border-b border-[var(--signal-amber-border)] bg-[var(--signal-amber-surface)] flex flex-wrap items-center justify-between gap-2 broadsheet-caption text-[var(--foreground)] tabular-nums"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Info
+                    className="h-3.5 w-3.5 text-[var(--signal-amber)] shrink-0"
+                    aria-hidden="true"
+                  />
+                  {timelineState.fallbackNotice.rebuilding ? (
+                    <>
+                      Showing bundled Cricsheet match receipts while full SQLite index rebuilds (
+                      {timelineState.fallbackNotice.stage}
+                      {timelineState.fallbackNotice.elapsedSec > 0
+                        ? `, ${timelineState.fallbackNotice.elapsedSec}s`
+                        : ""}
+                      ).
+                    </>
+                  ) : (
+                    <>
+                      Showing bundled Cricsheet match receipts ({timelineState.fallbackNotice.reason}).
+                    </>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: "RETRY" })}
+                  className="broadsheet-link font-medium cursor-pointer"
+                >
+                  Retry live
+                </button>
+              </div>
+            )}
+
             <div className="px-4 pt-3 pb-2 overflow-x-auto min-h-[228px] flex items-center justify-center">
               {timelineState.status === "loading" || timelineState.status === "idle" ? (
                 <div className="w-full max-w-xl py-8 space-y-3 text-center">
                   <div className="h-2 w-full rounded-full bg-[var(--secondary)] loading-shimmer" />
                   <div className="h-2 w-4/5 mx-auto rounded-full bg-[var(--secondary)] loading-shimmer" />
-                  <p className="broadsheet-sm text-[var(--muted-foreground)] pt-1">
-                    Loading match-by-match playing-XI timeline…
+                  <p className="broadsheet-sm text-[var(--muted-foreground)] pt-1 tabular-nums">
+                    {timelineState.status === "loading" &&
+                    timelineState.rebuildStatus?.rebuilding
+                      ? `Rebuilding Cricsheet index (${timelineState.rebuildStatus.stage}, ${timelineState.rebuildStatus.elapsedSec}s elapsed)…`
+                      : "Loading match-by-match playing-XI timeline…"}
                   </p>
                 </div>
               ) : timelineState.status === "error" ? (

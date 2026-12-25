@@ -2,7 +2,7 @@ import type {
   ConglomerateId,
   FranchiseLeagueCode,
   InternationalFormatCode,
-} from "../src/types/corpus.js";
+} from "../src/types/corpus.ts";
 
 export interface FranchiseFeedConfig {
   code: FranchiseLeagueCode;

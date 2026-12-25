@@ -11,7 +11,8 @@ import {
   INTERNATIONAL_FEEDS,
   QUARANTINED_NON_CRICSHEET,
   resolveConglomerate,
-} from "./mcoRegistry.js";
+} from "./mcoRegistry.ts";
+import { exportStaticFallbacks } from "./fallbackExport.ts";
 import type {
   CompetitionCode,
   ConglomerateClashRow,
@@ -28,11 +29,12 @@ import type {
   OverviewPayload,
   RoleFlipSpotlight,
   SyndicateGroupMetric,
-} from "../src/types/corpus.js";
+} from "../src/types/corpus.ts";
 
 const CACHE_DIR = path.resolve(process.cwd(), ".cache/cricsheet");
 const DATA_DIR = path.resolve(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "corpus.sqlite");
+const DB_TMP_PATH = path.join(DATA_DIR, "corpus.sqlite.tmp");
 const OVERVIEW_PATH = path.join(DATA_DIR, "overview.json");
 const PUBLIC_DIR = path.resolve(process.cwd(), "public");
 const PUBLIC_OVERVIEW_PATH = path.join(PUBLIC_DIR, "overview.json");
@@ -1930,10 +1932,10 @@ async function main() {
     permutationTrials: PERMUTATION_TRIALS,
   };
 
-  // Write Indexed SQLite Database
+  // Write Indexed SQLite Database atomically via temp file + rename
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (fs.existsSync(DB_PATH)) fs.unlinkSync(DB_PATH);
-  const db = new DatabaseSync(DB_PATH);
+  if (fs.existsSync(DB_TMP_PATH)) fs.unlinkSync(DB_TMP_PATH);
+  const db = new DatabaseSync(DB_TMP_PATH);
   db.exec(`
     PRAGMA journal_mode = OFF;
     PRAGMA synchronous = OFF;
@@ -2279,6 +2281,7 @@ async function main() {
 
   db.exec("COMMIT");
   db.close();
+  fs.renameSync(DB_TMP_PATH, DB_PATH);
 
   const overview: OverviewPayload = {
     audit: auditReport,
@@ -2297,14 +2300,18 @@ async function main() {
   };
 
   const overviewJson = JSON.stringify(overview);
-  fs.writeFileSync(OVERVIEW_PATH, overviewJson);
+  fs.writeFileSync(`${OVERVIEW_PATH}.tmp`, overviewJson);
+  fs.renameSync(`${OVERVIEW_PATH}.tmp`, OVERVIEW_PATH);
   fs.mkdirSync(PUBLIC_DIR, { recursive: true });
-  fs.writeFileSync(PUBLIC_OVERVIEW_PATH, overviewJson);
+  fs.writeFileSync(`${PUBLIC_OVERVIEW_PATH}.tmp`, overviewJson);
+  fs.renameSync(`${PUBLIC_OVERVIEW_PATH}.tmp`, PUBLIC_OVERVIEW_PATH);
+
+  const fallbackStats = exportStaticFallbacks(process.cwd());
   const dbMb = (fs.statSync(DB_PATH).size / (1024 * 1024)).toFixed(2);
   const ovKb = (fs.statSync(OVERVIEW_PATH).size / 1024).toFixed(1);
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(
-    `[done] Built data/corpus.sqlite (${dbMb} MB, ${allPairsList.length.toLocaleString()} pairs) + data/overview.json & public/overview.json (${ovKb} KB) in ${secs}s.`
+    `[done] Built data/corpus.sqlite (${dbMb} MB, ${allPairsList.length.toLocaleString()} pairs) + overview.json (${ovKb} KB) + fallback ledger (${fallbackStats.ledgerPairs.toLocaleString()} pairs, ${fallbackStats.ledgerKb} KB gz) & dossiers (${fallbackStats.dossierPairs} pairs, ${fallbackStats.dossierKb} KB) in ${secs}s.`
   );
 }
 

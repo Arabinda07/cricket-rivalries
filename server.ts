@@ -6,15 +6,31 @@ import { DatabaseSync } from "node:sqlite";
 import type {
   CompetitionCode,
   ConglomerateId,
+  CorpusStatusResponse,
   FranchiseLeagueCode,
   MatchReceiptRow,
   OverviewPayload,
   PairDossierResponse,
   PairSearchResponse,
   PairSearchResultRow,
-} from "./src/types/corpus.js";
+} from "./src/types/corpus.ts";
 
-const PORT = Number(process.env.PORT ?? 3000);
+function resolvePort(): number {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--port" && args[i + 1]) {
+      const parsed = Number(args[i + 1]);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    } else if (args[i].startsWith("--port=")) {
+      const parsed = Number(args[i].slice("--port=".length));
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+  }
+  const envPort = Number(process.env.PORT);
+  return Number.isFinite(envPort) && envPort > 0 ? envPort : 3000;
+}
+
+const PORT = resolvePort();
 const IS_PROD = process.env.NODE_ENV === "production";
 const DATA_DIR = path.resolve(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "corpus.sqlite");
@@ -131,11 +147,34 @@ function mapPairRow(row: Record<string, unknown>, recent: boolean): PairSearchRe
   };
 }
 
+function summarizeStageLine(line: string): string | null {
+  const trimmed = line.trim();
+  if (!trimmed) return null;
+  // Filter out Node experimental SQLite warnings so the user sees clean progress lines
+  if (
+    trimmed.includes("ExperimentalWarning") ||
+    trimmed.includes("--trace-warnings")
+  ) {
+    return null;
+  }
+  return trimmed.slice(0, 120);
+}
+
 interface DbContext {
   db: DatabaseSync;
+  pairsCount: number;
   stmtPairById: ReturnType<DatabaseSync["prepare"]>;
   stmtReceiptsAll: ReturnType<DatabaseSync["prepare"]>;
   stmtReceiptsRecent: ReturnType<DatabaseSync["prepare"]>;
+}
+
+interface RebuildTracker {
+  inFlight: Promise<void> | null;
+  stage: string;
+  startedAt: number | null;
+  lastError: string | null;
+  lastFailureTs: number;
+  attemptCount: number;
 }
 
 async function startServer() {
@@ -143,69 +182,169 @@ async function startServer() {
   app.disable("x-powered-by");
 
   let dbCtx: DbContext | null = null;
-  let ingestInFlight: Promise<void> | null = null;
-  let lastIngestFailureTs = 0;
+  const rebuild: RebuildTracker = {
+    inFlight: null,
+    stage: "Idle",
+    startedAt: null,
+    lastError: null,
+    lastFailureTs: 0,
+    attemptCount: 0,
+  };
+
+  const resetDbContext = () => {
+    if (!dbCtx) return;
+    try {
+      dbCtx.db.close();
+    } catch {
+      // Ignore close errors on already-invalidated handle
+    }
+    dbCtx = null;
+  };
 
   const triggerCorpusRebuildIfMissing = (): boolean => {
-    if (fs.existsSync(DB_PATH) || ingestInFlight) {
-      return Boolean(ingestInFlight);
+    if (fs.existsSync(DB_PATH) || rebuild.inFlight) {
+      return Boolean(rebuild.inFlight);
     }
     // Avoid tight restart loops if a rebuild failed recently
-    if (Date.now() - lastIngestFailureTs < 60_000) {
+    if (Date.now() - rebuild.lastFailureTs < 60_000) {
       return false;
     }
     const buildScript = path.resolve(process.cwd(), "scripts", "build-corpus.ts");
-    const tsxCli = path.resolve(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs");
-    if (!fs.existsSync(buildScript) || !fs.existsSync(tsxCli)) {
+    if (!fs.existsSync(buildScript)) {
+      rebuild.lastError = "scripts/build-corpus.ts not found in runtime image.";
       return false;
     }
 
-    console.warn("[server] data/corpus.sqlite missing; starting single-flight background corpus rebuild...");
-    ingestInFlight = new Promise<void>((resolve) => {
-      const child = spawn(process.execPath, [tsxCli, buildScript], {
+    rebuild.attemptCount += 1;
+    rebuild.startedAt = Date.now();
+    rebuild.stage = "Downloading Cricsheet feeds and rebuilding SQLite index…";
+    rebuild.lastError = null;
+    console.warn(
+      `[server] data/corpus.sqlite missing; starting native Node 22 single-flight rebuild (attempt ${rebuild.attemptCount})...`
+    );
+
+    rebuild.inFlight = new Promise<void>((resolve) => {
+      // Spawn Node 22 directly on the TypeScript ingest script (zero devDependency/tsx requirement)
+      const child = spawn(process.execPath, [buildScript], {
         cwd: process.cwd(),
-        stdio: "inherit",
+        stdio: ["ignore", "pipe", "pipe"],
         env: process.env,
       });
+
+      let stderrTail = "";
+
+      const handleChunk = (chunk: Buffer, isErr: boolean) => {
+        const text = chunk.toString("utf8");
+        if (isErr) {
+          process.stderr.write(text);
+          stderrTail = (stderrTail + text).slice(-600);
+        } else {
+          process.stdout.write(text);
+        }
+        for (const rawLine of text.split(/\r?\n/)) {
+          const clean = summarizeStageLine(rawLine);
+          if (clean && !isErr) {
+            rebuild.stage = clean;
+          }
+        }
+      };
+
+      child.stdout?.on("data", (buf: Buffer) => handleChunk(buf, false));
+      child.stderr?.on("data", (buf: Buffer) => handleChunk(buf, true));
+
       child.on("close", (code) => {
-        ingestInFlight = null;
+        rebuild.inFlight = null;
         if (code === 0 && fs.existsSync(DB_PATH)) {
+          resetDbContext();
           cachedOverview = loadOverviewFromDisk();
+          rebuild.stage = "Ready";
+          rebuild.lastError = null;
           console.log("[server] Background corpus rebuild complete; /api/pairs/* is ready.");
         } else {
-          lastIngestFailureTs = Date.now();
-          console.error(`[server] Background corpus rebuild exited with code ${code ?? "unknown"}.`);
+          rebuild.lastFailureTs = Date.now();
+          const detail = stderrTail
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(
+              (l) =>
+                l.length > 0 &&
+                !l.includes("ExperimentalWarning") &&
+                !l.includes("--trace-warnings")
+            )
+            .slice(-2)
+            .join(" ");
+          rebuild.lastError = detail
+            ? `Rebuild exited with code ${code ?? "unknown"}: ${detail.slice(0, 180)}`
+            : `Rebuild exited with code ${code ?? "unknown"}.`;
+          rebuild.stage = "Rebuild failed";
+          console.error(`[server] Background corpus rebuild failed: ${rebuild.lastError}`);
         }
         resolve();
       });
+
       child.on("error", (err) => {
-        ingestInFlight = null;
-        lastIngestFailureTs = Date.now();
+        rebuild.inFlight = null;
+        rebuild.lastFailureTs = Date.now();
+        rebuild.lastError = `Failed to spawn rebuild: ${err.message}`;
+        rebuild.stage = "Rebuild failed";
         console.error("[server] Failed to spawn background corpus rebuild:", err);
         resolve();
       });
     });
+
     return true;
   };
 
   const getDbContext = (): DbContext | null => {
-    if (ingestInFlight) return null;
-    if (dbCtx) return dbCtx;
-    const opened = openDatabase();
-    if (!opened) return null;
-    dbCtx = {
-      db: opened,
-      stmtPairById: opened.prepare(
-        "SELECT * FROM pairs WHERE batter_id = ? AND bowler_id = ?"
-      ),
-      stmtReceiptsAll: opened.prepare(
-        "SELECT * FROM receipts WHERE batter_id = ? AND bowler_id = ? ORDER BY date ASC, CAST(match_id AS INTEGER) ASC"
-      ),
-      stmtReceiptsRecent: opened.prepare(
-        "SELECT * FROM receipts WHERE batter_id = ? AND bowler_id = ? AND date >= '2021-01-01' ORDER BY date ASC, CAST(match_id AS INTEGER) ASC"
-      ),
+    if (rebuild.inFlight) return null;
+    if (dbCtx) {
+      if (!fs.existsSync(DB_PATH)) {
+        resetDbContext();
+        return null;
+      }
+      return dbCtx;
+    }
+    try {
+      const opened = openDatabase();
+      if (!opened) return null;
+      const countRow = opened
+        .prepare("SELECT COUNT(*) AS cnt FROM pairs")
+        .get() as { cnt?: number } | undefined;
+      dbCtx = {
+        db: opened,
+        pairsCount: Number(countRow?.cnt ?? 0),
+        stmtPairById: opened.prepare(
+          "SELECT * FROM pairs WHERE batter_id = ? AND bowler_id = ?"
+        ),
+        stmtReceiptsAll: opened.prepare(
+          "SELECT * FROM receipts WHERE batter_id = ? AND bowler_id = ? ORDER BY date ASC, CAST(match_id AS INTEGER) ASC"
+        ),
+        stmtReceiptsRecent: opened.prepare(
+          "SELECT * FROM receipts WHERE batter_id = ? AND bowler_id = ? AND date >= '2021-01-01' ORDER BY date ASC, CAST(match_id AS INTEGER) ASC"
+        ),
+      };
+      return dbCtx;
+    } catch (err) {
+      console.error("[server] Failed to open data/corpus.sqlite:", err);
+      resetDbContext();
+      return null;
+    }
+  };
+
+  const buildStatusPayload = (ctx: DbContext | null): CorpusStatusResponse => {
+    const isRebuilding = Boolean(rebuild.inFlight);
+    const elapsedSec =
+      isRebuilding && rebuild.startedAt !== null
+        ? Math.max(0, Math.round((Date.now() - rebuild.startedAt) / 1000))
+        : 0;
+    return {
+      dbReady: Boolean(ctx),
+      rebuilding: isRebuilding,
+      stage: ctx ? "Ready" : isRebuilding ? rebuild.stage : rebuild.stage,
+      elapsedSec,
+      lastError: ctx ? null : rebuild.lastError,
+      pairsReady: ctx ? ctx.pairsCount : 0,
     };
-    return dbCtx;
   };
 
   if (!getDbContext()) {
@@ -222,6 +361,16 @@ async function startServer() {
   if (!cachedOverview) {
     console.warn("[server] No overview.json snapshot found at boot; /api/overview will retry on request.");
   }
+
+  // 0. Live corpus & rebuild status endpoint (no-store)
+  app.get("/api/status", (_req, res) => {
+    const ctx = getDbContext();
+    if (!ctx) {
+      triggerCorpusRebuildIfMissing();
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.json(buildStatusPayload(ctx));
+  });
 
   // 1. Overview & analytical proofs payload
   app.get("/api/overview", (_req, res) => {
@@ -243,13 +392,21 @@ async function startServer() {
       const ctx = getDbContext();
       if (!ctx) {
         const rebuilding = triggerCorpusRebuildIfMissing();
+        const status = buildStatusPayload(null);
         res.setHeader("Cache-Control", "no-store");
-        res.setHeader("Retry-After", "5");
+        res.setHeader("Retry-After", "4");
         res.status(503).json({
+          code: rebuilding ? "DB_REBUILDING" : "DB_UNAVAILABLE",
           error: rebuilding
-            ? "Building the Cricsheet pair index (~45s). Retrying automatically…"
-            : "Corpus index is temporarily unavailable. Please retry in a moment.",
+            ? `Rebuilding full SQLite pair index (${status.stage}, ${status.elapsedSec}s elapsed).`
+            : status.lastError
+              ? `Live pair index unavailable: ${status.lastError}`
+              : "Live SQLite pair index is temporarily unavailable.",
           retryable: true,
+          rebuilding,
+          stage: status.stage,
+          elapsedSec: status.elapsedSec,
+          lastError: status.lastError,
         });
         return;
       }
@@ -347,9 +504,18 @@ async function startServer() {
       };
       res.setHeader("Cache-Control", "public, max-age=300");
       res.json(payload);
-    } catch {
+    } catch (err) {
+      console.error("[server] /api/pairs/search failed:", err);
+      const errMsg = err instanceof Error ? err.message : "Unknown SQLite error";
+      if (!fs.existsSync(DB_PATH)) {
+        resetDbContext();
+        triggerCorpusRebuildIfMissing();
+      }
       res.setHeader("Cache-Control", "no-store");
-      res.status(500).json({ error: "Unable to query pair corpus." });
+      res.status(500).json({
+        code: "QUERY_FAILED",
+        error: `Pair ledger query failed: ${errMsg}`,
+      });
     }
   });
 
@@ -359,13 +525,21 @@ async function startServer() {
       const ctx = getDbContext();
       if (!ctx) {
         const rebuilding = triggerCorpusRebuildIfMissing();
+        const status = buildStatusPayload(null);
         res.setHeader("Cache-Control", "no-store");
-        res.setHeader("Retry-After", "5");
+        res.setHeader("Retry-After", "4");
         res.status(503).json({
+          code: rebuilding ? "DB_REBUILDING" : "DB_UNAVAILABLE",
           error: rebuilding
-            ? "Building the Cricsheet pair index (~45s). Retrying automatically…"
-            : "Corpus index is temporarily unavailable. Please retry in a moment.",
+            ? `Rebuilding full SQLite receipt index (${status.stage}, ${status.elapsedSec}s elapsed).`
+            : status.lastError
+              ? `Live receipt index unavailable: ${status.lastError}`
+              : "Live SQLite receipt index is temporarily unavailable.",
           retryable: true,
+          rebuilding,
+          stage: status.stage,
+          elapsedSec: status.elapsedSec,
+          lastError: status.lastError,
         });
         return;
       }
@@ -466,10 +640,25 @@ async function startServer() {
       };
       res.setHeader("Cache-Control", "public, max-age=300");
       res.json(dossier);
-    } catch {
+    } catch (err) {
+      console.error("[server] /api/pairs/:batterId/:bowlerId failed:", err);
+      const errMsg = err instanceof Error ? err.message : "Unknown SQLite error";
+      if (!fs.existsSync(DB_PATH)) {
+        resetDbContext();
+        triggerCorpusRebuildIfMissing();
+      }
       res.setHeader("Cache-Control", "no-store");
-      res.status(500).json({ error: "Unable to load matchup audit dossier." });
+      res.status(500).json({
+        code: "QUERY_FAILED",
+        error: `Matchup dossier query failed: ${errMsg}`,
+      });
     }
+  });
+
+  // Never let unknown /api/* routes fall through to SPA index.html
+  app.use("/api", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(404).json({ code: "NOT_FOUND", error: "API route not found." });
   });
 
   // Mount Vite middleware in dev or static dist in production

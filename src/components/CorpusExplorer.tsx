@@ -1,8 +1,14 @@
 import { type ReactNode, useEffect, useReducer, useState } from "react";
-import { ArrowUpRight, Search, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowUpRight, Info, Search, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { NativeSelect } from "@/src/components/ui/select";
 import { HairlineAccent } from "@/src/components/HairlineAccent";
+import {
+  fetchCorpusStatus,
+  formatNetworkFailure,
+  parseApiJsonResponse,
+  searchFallbackLedger,
+} from "@/src/lib/fallbackCorpus";
 import {
   CHART_THEME,
   COMPETITION_COLORS,
@@ -10,6 +16,7 @@ import {
   formatSigned,
 } from "@/src/lib/leagueColors";
 import type {
+  CorpusStatusResponse,
   EraMode,
   FranchiseLeagueCode,
   LeagueCoverageRow,
@@ -47,11 +54,21 @@ const DEFAULT_FILTERS: SearchFilters = {
   franchiseDominatedOnly: false,
 };
 
+interface FallbackBannerMeta {
+  fallbackIndexedPairs: number;
+  reason: string;
+  rebuilding: boolean;
+  stage: string;
+  elapsedSec: number;
+}
+
 /**
  * Explicit Corpus Search State Machine:
  * Every filter change atomically resets page = 1 and transitions into "loading"
  * (preserving lastData so the table never flashes blank), eliminating the page-reset
- * double-fetch race completely.
+ * double-fetch race completely. When live SQLite is rebuilding or unreachable, the
+ * machine serves instant results from the compact bundled ledger and auto-upgrades
+ * as soon as /api/status reports dbReady: true.
  */
 type SearchPhase =
   | { status: "loading" }
@@ -65,7 +82,9 @@ interface SearchMachineState {
   filters: SearchFilters;
   page: number;
   requestSeq: number;
+  forceLive: boolean;
   lastData: PairSearchResponse | null;
+  fallbackMeta: FallbackBannerMeta | null;
   phase: SearchPhase;
 }
 
@@ -75,7 +94,8 @@ type SearchAction =
   | { type: "SET_PAGE"; page: number }
   | { type: "RESET_FILTERS" }
   | { type: "RETRY" }
-  | { type: "FETCH_OK"; data: PairSearchResponse }
+  | { type: "FETCH_OK"; data: PairSearchResponse; fallbackMeta: FallbackBannerMeta | null }
+  | { type: "UPDATE_FALLBACK_STATUS"; status: CorpusStatusResponse }
   | { type: "FETCH_ERR"; message: string };
 
 function createInitialState(era: EraMode, scope: ScopeMode): SearchMachineState {
@@ -85,7 +105,9 @@ function createInitialState(era: EraMode, scope: ScopeMode): SearchMachineState 
     filters: DEFAULT_FILTERS,
     page: 1,
     requestSeq: 1,
+    forceLive: false,
     lastData: null,
+    fallbackMeta: null,
     phase: { status: "loading" },
   };
 }
@@ -103,6 +125,7 @@ function searchReducer(
         scope: action.scope,
         page: 1,
         requestSeq: state.requestSeq + 1,
+        forceLive: false,
         phase: { status: "loading" },
       };
 
@@ -112,6 +135,7 @@ function searchReducer(
         filters: { ...state.filters, ...action.patch },
         page: 1,
         requestSeq: state.requestSeq + 1,
+        forceLive: false,
         phase: { status: "loading" },
       };
 
@@ -121,6 +145,7 @@ function searchReducer(
         ...state,
         page: action.page,
         requestSeq: state.requestSeq + 1,
+        forceLive: false,
         phase: { status: "loading" },
       };
 
@@ -130,6 +155,7 @@ function searchReducer(
         filters: DEFAULT_FILTERS,
         page: 1,
         requestSeq: state.requestSeq + 1,
+        forceLive: false,
         phase: { status: "loading" },
       };
 
@@ -137,22 +163,39 @@ function searchReducer(
       return {
         ...state,
         requestSeq: state.requestSeq + 1,
+        forceLive: true,
         phase: { status: "loading" },
       };
 
     case "FETCH_OK":
       return {
         ...state,
+        forceLive: false,
         lastData: action.data,
+        fallbackMeta: action.fallbackMeta,
         phase:
           action.data.rows.length === 0
             ? { status: "empty", data: action.data }
             : { status: "ready", data: action.data },
       };
 
+    case "UPDATE_FALLBACK_STATUS":
+      if (!state.fallbackMeta) return state;
+      return {
+        ...state,
+        fallbackMeta: {
+          ...state.fallbackMeta,
+          rebuilding: action.status.rebuilding,
+          stage: action.status.stage,
+          elapsedSec: action.status.elapsedSec,
+          reason: action.status.lastError ?? state.fallbackMeta.reason,
+        },
+      };
+
     case "FETCH_ERR":
       return {
         ...state,
+        forceLive: false,
         phase: { status: "error", message: action.message },
       };
   }
@@ -192,7 +235,8 @@ export function CorpusExplorer({
   // Single deterministic network effect driven exclusively by state.requestSeq
   useEffect(() => {
     const controller = new AbortController();
-    const { filters, page, era: activeEra, scope: activeScope } = state;
+    const { filters, page, era: activeEra, scope: activeScope, forceLive } = state;
+    const effectiveMinBalls = filters.debouncedQuery.length >= 2 ? 1 : filters.minBalls;
 
     const params = new URLSearchParams({
       era: activeEra,
@@ -201,7 +245,7 @@ export function CorpusExplorer({
       league: filters.league,
       mco: filters.mco,
       sort: filters.sortBy,
-      minBalls: String(filters.debouncedQuery.length >= 2 ? 1 : filters.minBalls),
+      minBalls: String(effectiveMinBalls),
       flipsOnly: String(filters.flipsOnly),
       franchiseDominatedOnly: String(filters.franchiseDominatedOnly),
       page: String(page),
@@ -209,42 +253,75 @@ export function CorpusExplorer({
     });
 
     let cancelled = false;
-    let retryTimer: number | null = null;
-    let attempts = 0;
 
     const runSearch = async () => {
       try {
         const res = await fetch(`/api/pairs/search?${params.toString()}`, {
           signal: controller.signal,
+          cache: forceLive ? "no-store" : "default",
         });
-        if (res.status === 503 && attempts < 12) {
-          attempts += 1;
-          retryTimer = window.setTimeout(() => {
-            if (!cancelled) void runSearch();
-          }, 5000);
-          return;
+        const json = await parseApiJsonResponse<PairSearchResponse>(
+          res,
+          "Live pair ledger search failed"
+        );
+        if (!cancelled) {
+          dispatch({ type: "FETCH_OK", data: json, fallbackMeta: null });
         }
-        if (!res.ok) {
-          let detail = "Unable to search the Cricsheet pair ledger right now.";
-          try {
-            const errJson = (await res.json()) as { error?: string };
-            if (errJson?.error) detail = errJson.error;
-          } catch {
-            // Keep default message on non-JSON error bodies
-          }
-          throw new Error(detail);
-        }
-        const json = (await res.json()) as PairSearchResponse;
-        if (!cancelled) dispatch({ type: "FETCH_OK", data: json });
       } catch (err) {
         if ((err as Error).name === "AbortError" || cancelled) return;
-        dispatch({
-          type: "FETCH_ERR",
-          message:
-            err instanceof Error && err.message
-              ? err.message
-              : "Unable to search the Cricsheet pair ledger right now.",
-        });
+        const liveErr = formatNetworkFailure(err, "Live pair ledger search failed");
+
+        // Seamlessly serve from the compact bundled ledger so the user always gets results
+        try {
+          const fallbackData = await searchFallbackLedger({
+            era: activeEra,
+            scope: activeScope,
+            q: filters.debouncedQuery,
+            league: filters.league,
+            mco: filters.mco,
+            sort: filters.sortBy,
+            minBalls: effectiveMinBalls,
+            flipsOnly: filters.flipsOnly,
+            franchiseDominatedOnly: filters.franchiseDominatedOnly,
+            page,
+            pageSize: 25,
+          });
+          if (cancelled) return;
+
+          const statusInfo =
+            liveErr.rebuilding !== undefined
+              ? null
+              : await fetchCorpusStatus(controller.signal);
+          if (cancelled) return;
+
+          dispatch({
+            type: "FETCH_OK",
+            data: {
+              total: fallbackData.total,
+              page: fallbackData.page,
+              pageSize: fallbackData.pageSize,
+              rows: fallbackData.rows,
+            },
+            fallbackMeta: {
+              fallbackIndexedPairs: fallbackData.fallbackIndexedPairs,
+              reason: liveErr.message,
+              rebuilding: Boolean(liveErr.rebuilding ?? statusInfo?.rebuilding),
+              stage:
+                liveErr.stage ??
+                statusInfo?.stage ??
+                "Rebuilding full SQLite index…",
+              elapsedSec: liveErr.elapsedSec ?? statusInfo?.elapsedSec ?? 0,
+            },
+          });
+        } catch (fallbackErr) {
+          if ((fallbackErr as Error).name === "AbortError" || cancelled) return;
+          const fbDetail =
+            fallbackErr instanceof Error ? fallbackErr.message : "fallback unavailable";
+          dispatch({
+            type: "FETCH_ERR",
+            message: `${liveErr.message} Fallback ledger also failed (${fbDetail}).`,
+          });
+        }
       }
     };
 
@@ -252,12 +329,39 @@ export function CorpusExplorer({
 
     return () => {
       cancelled = true;
-      if (retryTimer !== null) window.clearTimeout(retryTimer);
       controller.abort();
     };
   }, [state.requestSeq]);
 
-  const { filters, page, phase, lastData } = state;
+  // While serving fallback data, poll /api/status every 4s and auto-upgrade once dbReady is true
+  const isFallbackActive = state.fallbackMeta !== null;
+  useEffect(() => {
+    if (!isFallbackActive) return;
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const pollStatus = async () => {
+      const st = await fetchCorpusStatus(controller.signal);
+      if (cancelled || !st) return;
+      if (st.dbReady) {
+        dispatch({ type: "RETRY" });
+      } else {
+        dispatch({ type: "UPDATE_FALLBACK_STATUS", status: st });
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      void pollStatus();
+    }, 4000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      controller.abort();
+    };
+  }, [isFallbackActive]);
+
+  const { filters, page, phase, lastData, fallbackMeta } = state;
   const activeData =
     phase.status === "ready" || phase.status === "empty"
       ? phase.data
@@ -457,6 +561,44 @@ export function CorpusExplorer({
             </div>
           </div>
         </div>
+
+        {/* Live Rebuild / Compact Fallback Status Strip */}
+        {fallbackMeta && phase.status !== "error" && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="px-4 py-2.5 border-b border-[var(--signal-amber-border)] bg-[var(--signal-amber-surface)] flex flex-wrap items-center justify-between gap-3 broadsheet-sm text-[var(--foreground)] tabular-nums"
+          >
+            <div className="flex items-start gap-2 min-w-0">
+              <Info
+                className="h-4 w-4 text-[var(--signal-amber)] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <span>
+                {fallbackMeta.rebuilding ? (
+                  <>
+                    <strong>Rebuilding full {totalCorpusPairs.toLocaleString()}-pair SQLite index</strong>{" "}
+                    ({fallbackMeta.stage}
+                    {fallbackMeta.elapsedSec > 0 ? `, ${fallbackMeta.elapsedSec}s elapsed` : ""}).{" "}
+                    Showing bundled ledger of {fallbackMeta.fallbackIndexedPairs.toLocaleString()}&nbsp;substantive pairs — full search reconnects automatically.
+                  </>
+                ) : (
+                  <>
+                    <strong>Compact ledger active</strong> ({fallbackMeta.fallbackIndexedPairs.toLocaleString()}&nbsp;substantive pairs).{" "}
+                    <span className="text-[var(--muted-foreground)]">{fallbackMeta.reason}</span>
+                  </>
+                )}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => dispatch({ type: "RETRY" })}
+              className="broadsheet-link font-medium shrink-0 cursor-pointer"
+            >
+              Retry live
+            </button>
+          </div>
+        )}
 
         {/* Results Table driven cleanly by SearchPhase */}
         {phase.status === "error" ? (

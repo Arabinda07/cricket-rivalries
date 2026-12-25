@@ -309,3 +309,13 @@ export interface PairDossierResponse {
   };
   receipts: MatchReceiptRow[];
 }
+
+export interface CorpusStatusResponse {
+  dbReady: boolean;
+  rebuilding: boolean;
+  stage: string;
+  elapsedSec: number;
+  lastError: string | null;
+  pairsReady: number;
+}
+

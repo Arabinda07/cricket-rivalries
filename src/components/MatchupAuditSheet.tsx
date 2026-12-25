@@ -12,6 +12,12 @@ import { Separator } from "@/src/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/src/components/ui/tabs";
 import { HairlineAccent } from "@/src/components/HairlineAccent";
 import {
+  fetchCorpusStatus,
+  formatNetworkFailure,
+  getFallbackPairDossier,
+  parseApiJsonResponse,
+} from "@/src/lib/fallbackCorpus";
+import {
   buildReceiptCsv,
   CHART_THEME,
   COMPETITION_COLORS,
@@ -19,7 +25,11 @@ import {
   formatEraLabel,
   formatSigned,
 } from "@/src/lib/leagueColors";
-import type { EraMode, PairDossierResponse } from "@/src/types/corpus";
+import type {
+  CorpusStatusResponse,
+  EraMode,
+  PairDossierResponse,
+} from "@/src/types/corpus";
 
 interface MatchupAuditSheetProps {
   selectedIds: { batterId: string; bowlerId: string } | null;
@@ -28,6 +38,13 @@ interface MatchupAuditSheetProps {
 }
 
 type ReceiptFilter = "all" | "franchise" | "international" | "teammates";
+
+interface DossierFallbackNotice {
+  reason: string;
+  rebuilding: boolean;
+  stage: string;
+  elapsedSec: number;
+}
 
 /**
  * Explicit Matchup Audit Dossier State Machine:
@@ -46,6 +63,8 @@ type DossierState =
       bowlerId: string;
       era: EraMode;
       requestSeq: number;
+      forceLive: boolean;
+      rebuildStatus: CorpusStatusResponse | null;
     }
   | {
       status: "ready";
@@ -53,6 +72,7 @@ type DossierState =
       bowlerId: string;
       era: EraMode;
       dossier: PairDossierResponse;
+      fallbackNotice: DossierFallbackNotice | null;
       filter: ReceiptFilter;
     }
   | {
@@ -68,7 +88,13 @@ type DossierAction =
   | { type: "CLOSE" }
   | { type: "SET_ERA"; era: EraMode }
   | { type: "SET_FILTER"; filter: ReceiptFilter }
-  | { type: "FETCH_OK"; dossier: PairDossierResponse }
+  | {
+      type: "FETCH_OK";
+      dossier: PairDossierResponse;
+      fallbackNotice: DossierFallbackNotice | null;
+    }
+  | { type: "UPDATE_STATUS"; status: CorpusStatusResponse }
+  | { type: "CLEAR_FALLBACK_NOTICE" }
   | { type: "FETCH_ERR"; message: string }
   | { type: "RETRY" };
 
@@ -85,6 +111,8 @@ function dossierReducer(state: DossierState, action: DossierAction): DossierStat
         era: action.era,
         requestSeq:
           state.status === "loading" ? state.requestSeq + 1 : 1,
+        forceLive: false,
+        rebuildStatus: null,
       };
 
     case "SET_ERA":
@@ -95,6 +123,8 @@ function dossierReducer(state: DossierState, action: DossierAction): DossierStat
         bowlerId: state.bowlerId,
         era: action.era,
         requestSeq: state.status === "loading" ? state.requestSeq + 1 : 1,
+        forceLive: false,
+        rebuildStatus: null,
       };
 
     case "SET_FILTER":
@@ -109,8 +139,31 @@ function dossierReducer(state: DossierState, action: DossierAction): DossierStat
         bowlerId: state.bowlerId,
         era: state.era,
         dossier: action.dossier,
+        fallbackNotice: action.fallbackNotice,
         filter: "all",
       };
+
+    case "UPDATE_STATUS":
+      if (state.status === "loading") {
+        return { ...state, rebuildStatus: action.status };
+      }
+      if (state.status === "ready" && state.fallbackNotice) {
+        return {
+          ...state,
+          fallbackNotice: {
+            ...state.fallbackNotice,
+            rebuilding: action.status.rebuilding,
+            stage: action.status.stage,
+            elapsedSec: action.status.elapsedSec,
+            reason: action.status.lastError ?? state.fallbackNotice.reason,
+          },
+        };
+      }
+      return state;
+
+    case "CLEAR_FALLBACK_NOTICE":
+      if (state.status !== "ready" || !state.fallbackNotice) return state;
+      return { ...state, fallbackNotice: null };
 
     case "FETCH_ERR":
       if (state.status !== "loading") return state;
@@ -123,13 +176,17 @@ function dossierReducer(state: DossierState, action: DossierAction): DossierStat
       };
 
     case "RETRY":
-      if (state.status !== "error") return state;
+      if (state.status !== "error" && state.status !== "ready" && state.status !== "loading") {
+        return state;
+      }
       return {
         status: "loading",
         batterId: state.batterId,
         bowlerId: state.bowlerId,
         era: state.era,
-        requestSeq: 1,
+        requestSeq: state.status === "loading" ? state.requestSeq + 1 : 1,
+        forceLive: true,
+        rebuildStatus: null,
       };
   }
 }
@@ -163,45 +220,109 @@ export function MatchupAuditSheet({
 
   useEffect(() => {
     if (state.status !== "loading") return;
+    const { batterId, bowlerId, era: activeEra, forceLive } = state;
     const controller = new AbortController();
 
     let cancelled = false;
-    let retryTimer: number | null = null;
-    let attempts = 0;
+    let pollTimer: number | null = null;
 
     const loadDossier = async () => {
       try {
         const res = await fetch(
-          `/api/pairs/${encodeURIComponent(state.batterId)}/${encodeURIComponent(state.bowlerId)}?era=${encodeURIComponent(state.era)}`,
-          { signal: controller.signal }
-        );
-        if (res.status === 503 && attempts < 12) {
-          attempts += 1;
-          retryTimer = window.setTimeout(() => {
-            if (!cancelled) void loadDossier();
-          }, 5000);
-          return;
-        }
-        if (!res.ok) {
-          let detail = "Unable to load match-by-match audit receipt.";
-          try {
-            const errJson = (await res.json()) as { error?: string };
-            if (errJson?.error) detail = errJson.error;
-          } catch {
-            // Keep default message on non-JSON error bodies
+          `/api/pairs/${encodeURIComponent(batterId)}/${encodeURIComponent(bowlerId)}?era=${encodeURIComponent(activeEra)}`,
+          {
+            signal: controller.signal,
+            cache: forceLive ? "no-store" : "default",
           }
-          throw new Error(detail);
+        );
+        const json = await parseApiJsonResponse<PairDossierResponse>(
+          res,
+          "Unable to load match-by-match audit receipt"
+        );
+        if (!cancelled) {
+          dispatch({ type: "FETCH_OK", dossier: json, fallbackNotice: null });
         }
-        const json = (await res.json()) as PairDossierResponse;
-        if (!cancelled) dispatch({ type: "FETCH_OK", dossier: json });
       } catch (err) {
         if ((err as Error).name === "AbortError" || cancelled) return;
+        const liveErr = formatNetworkFailure(
+          err,
+          "Unable to load match-by-match audit receipt"
+        );
+
+        // 1. Check bundled fallback dossier pack immediately (all spotlights, clashes, landmarks)
+        try {
+          const fallbackDossier = await getFallbackPairDossier(
+            batterId,
+            bowlerId,
+            activeEra
+          );
+          if (cancelled) return;
+          if (fallbackDossier) {
+            const st =
+              liveErr.rebuilding !== undefined
+                ? null
+                : await fetchCorpusStatus(controller.signal);
+            if (cancelled) return;
+            dispatch({
+              type: "FETCH_OK",
+              dossier: fallbackDossier,
+              fallbackNotice: {
+                reason: liveErr.message,
+                rebuilding: Boolean(liveErr.rebuilding ?? st?.rebuilding),
+                stage:
+                  liveErr.stage ??
+                  st?.stage ??
+                  "Rebuilding full SQLite index…",
+                elapsedSec: liveErr.elapsedSec ?? st?.elapsedSec ?? 0,
+              },
+            });
+            return;
+          }
+        } catch {
+          // Proceed to rebuild status check or surface exact live error below
+        }
+
+        // 2. If not in bundled pack and SQLite is actively rebuilding, poll /api/status and auto-open
+        const statusNow = await fetchCorpusStatus(controller.signal);
+        if (cancelled) return;
+
+        if (statusNow?.rebuilding || liveErr.rebuilding) {
+          dispatch({
+            type: "UPDATE_STATUS",
+            status: statusNow ?? {
+              dbReady: false,
+              rebuilding: true,
+              stage: liveErr.stage ?? "Rebuilding full SQLite receipt index…",
+              elapsedSec: liveErr.elapsedSec ?? 0,
+              lastError: liveErr.lastError ?? null,
+              pairsReady: 0,
+            },
+          });
+
+          pollTimer = window.setInterval(async () => {
+            const nextStatus = await fetchCorpusStatus(controller.signal);
+            if (cancelled || !nextStatus) return;
+            if (nextStatus.dbReady) {
+              if (pollTimer !== null) window.clearInterval(pollTimer);
+              dispatch({ type: "RETRY" });
+            } else if (!nextStatus.rebuilding) {
+              if (pollTimer !== null) window.clearInterval(pollTimer);
+              dispatch({
+                type: "FETCH_ERR",
+                message: nextStatus.lastError
+                  ? `Live receipt index unavailable: ${nextStatus.lastError}`
+                  : liveErr.message,
+              });
+            } else {
+              dispatch({ type: "UPDATE_STATUS", status: nextStatus });
+            }
+          }, 4000);
+          return;
+        }
+
         dispatch({
           type: "FETCH_ERR",
-          message:
-            err instanceof Error && err.message
-              ? err.message
-              : "Unable to load match-by-match audit receipt.",
+          message: liveErr.message,
         });
       }
     };
@@ -210,10 +331,35 @@ export function MatchupAuditSheet({
 
     return () => {
       cancelled = true;
-      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      if (pollTimer !== null) window.clearInterval(pollTimer);
       controller.abort();
     };
   }, [loadKey]);
+
+  // If showing a bundled fallback dossier, clear the notice once live SQLite comes back online
+  const hasFallbackNotice =
+    state.status === "ready" && state.fallbackNotice !== null;
+  useEffect(() => {
+    if (!hasFallbackNotice) return;
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const timer = window.setInterval(async () => {
+      const st = await fetchCorpusStatus(controller.signal);
+      if (cancelled || !st) return;
+      if (st.dbReady) {
+        dispatch({ type: "CLEAR_FALLBACK_NOTICE" });
+      } else {
+        dispatch({ type: "UPDATE_STATUS", status: st });
+      }
+    }, 4000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      controller.abort();
+    };
+  }, [hasFallbackNotice]);
 
   const filteredReceipts = useMemo(() => {
     if (state.status !== "ready") return [];
@@ -260,9 +406,20 @@ export function MatchupAuditSheet({
                 </div>
               ))}
             </div>
-            <p className="text-center broadsheet-body text-[var(--muted-foreground)] pt-2">
-              Loading match-by-match Cricsheet audit receipt ({formatEraLabel(state.era)})…
-            </p>
+            {state.rebuildStatus?.rebuilding ? (
+              <div className="p-4 rounded-md border border-[var(--signal-amber-border)] bg-[var(--signal-amber-surface)] broadsheet-sm text-[var(--foreground)] space-y-1 tabular-nums">
+                <p className="font-semibold">
+                  Rebuilding full Cricsheet match-receipt index ({state.rebuildStatus.elapsedSec}s elapsed)
+                </p>
+                <p className="text-[var(--muted-foreground)]">
+                  {state.rebuildStatus.stage} — this receipt will open automatically once indexing completes.
+                </p>
+              </div>
+            ) : (
+              <p className="text-center broadsheet-body text-[var(--muted-foreground)] pt-2">
+                Loading match-by-match Cricsheet audit receipt ({formatEraLabel(state.era)})…
+              </p>
+            )}
           </div>
         )}
 
@@ -280,7 +437,7 @@ export function MatchupAuditSheet({
         )}
 
         {state.status === "ready" && (() => {
-          const { dossier, era: sheetEra, filter: receiptFilter } = state;
+          const { dossier, era: sheetEra, filter: receiptFilter, fallbackNotice } = state;
           const pair = dossier.pair;
           const involvesAfghanistan =
             pair.batterCountry === "Afghanistan" ||
@@ -321,6 +478,44 @@ export function MatchupAuditSheet({
               </SheetHeader>
 
               <div className="px-6 py-6 sm:px-7 space-y-6">
+                {fallbackNotice && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex items-start justify-between gap-3 p-3.5 rounded-md border border-[var(--signal-amber-border)] bg-[var(--signal-amber-surface)] text-[var(--foreground)] broadsheet-sm tabular-nums"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <Info
+                        className="h-4 w-4 text-[var(--signal-amber)] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <p>
+                        {fallbackNotice.rebuilding ? (
+                          <>
+                            <strong>Bundled Cricsheet receipt:</strong> Full SQLite index is rebuilding (
+                            {fallbackNotice.stage}
+                            {fallbackNotice.elapsedSec > 0
+                              ? `, ${fallbackNotice.elapsedSec}s elapsed`
+                              : ""}
+                            ).
+                          </>
+                        ) : (
+                          <>
+                            <strong>Bundled Cricsheet receipt:</strong> {fallbackNotice.reason}
+                          </>
+                        )}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => dispatch({ type: "RETRY" })}
+                      className="broadsheet-link font-medium shrink-0 cursor-pointer"
+                    >
+                      Retry live
+                    </button>
+                  </div>
+                )}
+
                 {involvesAfghanistan && (
                   <div className="flex items-start gap-2.5 p-3.5 rounded-md border border-[var(--signal-amber-border)] bg-[var(--signal-amber-surface)] text-[var(--foreground)] broadsheet-sm">
                     <Info
