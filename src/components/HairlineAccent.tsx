@@ -1,4 +1,5 @@
 import { Loupe, Plot, Sieve } from "@lucasmarkes/hairline/react";
+import { useTheme } from "@/src/lib/theme";
 import { cn } from "@/src/lib/utils";
 
 /**
@@ -7,9 +8,10 @@ import { cn } from "@/src/lib/utils";
  *
  * Themed solely via CSS custom properties declared in `design-tokens.css`
  * (`--hairline-plate`, `--hairline-hi`, `--hairline-edge`, `--hairline-mid`,
- * `--hairline-lo`, `--hairline-stroke`) so plates sit flush on paper surfaces.
- * Automatically shares one global requestAnimationFrame loop, pauses offscreen,
- * and respects `prefers-reduced-motion`.
+ * `--hairline-lo`, `--hairline-stroke`) so plates sit flush on light paper
+ * and warm charcoal surfaces alike. Automatically shares one global
+ * requestAnimationFrame loop, pauses offscreen, and respects
+ * `prefers-reduced-motion`.
  */
 type HairlineFigureName = "plot" | "loupe" | "sieve";
 
@@ -30,8 +32,10 @@ export function HairlineAccent({
   intensity = 0.35,
   className,
 }: HairlineAccentProps) {
+  const { theme } = useTheme();
+
   const sharedProps = {
-    theme: "light" as const,
+    theme,
     intensity,
     play,
     label,

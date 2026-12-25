@@ -7,6 +7,7 @@ import {
   formatEraLabel,
   resolveCssToken,
 } from "@/src/lib/leagueColors";
+import { useTheme } from "@/src/lib/theme";
 import type {
   CrossoverScatterPoint,
   EraMode,
@@ -144,6 +145,7 @@ export function CrossoverScatterCanvas({
   scope,
   onSelectPair,
 }: CrossoverScatterCanvasProps) {
+  const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [width, setWidth] = useState(1060);
@@ -757,6 +759,7 @@ export function CrossoverScatterCanvas({
     zeroPairs.length,
     bothPairs.length,
     formatMode,
+    theme,
   ]);
 
   const hoveredDot = hoveredIdx !== null ? dots[hoveredIdx] ?? null : null;
@@ -887,7 +890,7 @@ export function CrossoverScatterCanvas({
             <button
               type="button"
               onClick={() => setActiveTier("all")}
-              className="broadsheet-caption text-[var(--primary)] hover:underline ml-1 cursor-pointer"
+              className="broadsheet-caption broadsheet-link ml-1 cursor-pointer"
             >
               Show all
             </button>

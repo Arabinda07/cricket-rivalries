@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import express from "express";
@@ -142,7 +143,53 @@ async function startServer() {
   app.disable("x-powered-by");
 
   let dbCtx: DbContext | null = null;
+  let ingestInFlight: Promise<void> | null = null;
+  let lastIngestFailureTs = 0;
+
+  const triggerCorpusRebuildIfMissing = (): boolean => {
+    if (fs.existsSync(DB_PATH) || ingestInFlight) {
+      return Boolean(ingestInFlight);
+    }
+    // Avoid tight restart loops if a rebuild failed recently
+    if (Date.now() - lastIngestFailureTs < 60_000) {
+      return false;
+    }
+    const buildScript = path.resolve(process.cwd(), "scripts", "build-corpus.ts");
+    const tsxCli = path.resolve(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs");
+    if (!fs.existsSync(buildScript) || !fs.existsSync(tsxCli)) {
+      return false;
+    }
+
+    console.warn("[server] data/corpus.sqlite missing; starting single-flight background corpus rebuild...");
+    ingestInFlight = new Promise<void>((resolve) => {
+      const child = spawn(process.execPath, [tsxCli, buildScript], {
+        cwd: process.cwd(),
+        stdio: "inherit",
+        env: process.env,
+      });
+      child.on("close", (code) => {
+        ingestInFlight = null;
+        if (code === 0 && fs.existsSync(DB_PATH)) {
+          cachedOverview = loadOverviewFromDisk();
+          console.log("[server] Background corpus rebuild complete; /api/pairs/* is ready.");
+        } else {
+          lastIngestFailureTs = Date.now();
+          console.error(`[server] Background corpus rebuild exited with code ${code ?? "unknown"}.`);
+        }
+        resolve();
+      });
+      child.on("error", (err) => {
+        ingestInFlight = null;
+        lastIngestFailureTs = Date.now();
+        console.error("[server] Failed to spawn background corpus rebuild:", err);
+        resolve();
+      });
+    });
+    return true;
+  };
+
   const getDbContext = (): DbContext | null => {
+    if (ingestInFlight) return null;
     if (dbCtx) return dbCtx;
     const opened = openDatabase();
     if (!opened) return null;
@@ -162,7 +209,7 @@ async function startServer() {
   };
 
   if (!getDbContext()) {
-    console.warn("[server] data/corpus.sqlite not found at boot; /api/pairs/* will activate once ingested.");
+    triggerCorpusRebuildIfMissing();
   }
 
   let cachedOverview: OverviewPayload | null = loadOverviewFromDisk();
@@ -195,8 +242,15 @@ async function startServer() {
     try {
       const ctx = getDbContext();
       if (!ctx) {
+        const rebuilding = triggerCorpusRebuildIfMissing();
         res.setHeader("Cache-Control", "no-store");
-        res.status(503).json({ error: "Corpus index is initializing. Please retry in a moment." });
+        res.setHeader("Retry-After", "5");
+        res.status(503).json({
+          error: rebuilding
+            ? "Building the Cricsheet pair index (~45s). Retrying automatically…"
+            : "Corpus index is temporarily unavailable. Please retry in a moment.",
+          retryable: true,
+        });
         return;
       }
       const { db } = ctx;
@@ -304,8 +358,15 @@ async function startServer() {
     try {
       const ctx = getDbContext();
       if (!ctx) {
+        const rebuilding = triggerCorpusRebuildIfMissing();
         res.setHeader("Cache-Control", "no-store");
-        res.status(503).json({ error: "Corpus index is initializing. Please retry in a moment." });
+        res.setHeader("Retry-After", "5");
+        res.status(503).json({
+          error: rebuilding
+            ? "Building the Cricsheet pair index (~45s). Retrying automatically…"
+            : "Corpus index is temporarily unavailable. Please retry in a moment.",
+          retryable: true,
+        });
         return;
       }
       const { stmtPairById, stmtReceiptsAll, stmtReceiptsRecent } = ctx;

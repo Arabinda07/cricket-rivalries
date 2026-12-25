@@ -208,23 +208,53 @@ export function CorpusExplorer({
       pageSize: "25",
     });
 
-    fetch(`/api/pairs/search?${params.toString()}`, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to query corpus");
-        return res.json() as Promise<PairSearchResponse>;
-      })
-      .then((json) => {
-        dispatch({ type: "FETCH_OK", data: json });
-      })
-      .catch((err: Error) => {
-        if (err.name === "AbortError") return;
+    let cancelled = false;
+    let retryTimer: number | null = null;
+    let attempts = 0;
+
+    const runSearch = async () => {
+      try {
+        const res = await fetch(`/api/pairs/search?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (res.status === 503 && attempts < 12) {
+          attempts += 1;
+          retryTimer = window.setTimeout(() => {
+            if (!cancelled) void runSearch();
+          }, 5000);
+          return;
+        }
+        if (!res.ok) {
+          let detail = "Unable to search the Cricsheet pair ledger right now.";
+          try {
+            const errJson = (await res.json()) as { error?: string };
+            if (errJson?.error) detail = errJson.error;
+          } catch {
+            // Keep default message on non-JSON error bodies
+          }
+          throw new Error(detail);
+        }
+        const json = (await res.json()) as PairSearchResponse;
+        if (!cancelled) dispatch({ type: "FETCH_OK", data: json });
+      } catch (err) {
+        if ((err as Error).name === "AbortError" || cancelled) return;
         dispatch({
           type: "FETCH_ERR",
-          message: "Unable to search the Cricsheet pair ledger right now.",
+          message:
+            err instanceof Error && err.message
+              ? err.message
+              : "Unable to search the Cricsheet pair ledger right now.",
         });
-      });
+      }
+    };
 
-    return () => controller.abort();
+    void runSearch();
+
+    return () => {
+      cancelled = true;
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      controller.abort();
+    };
   }, [state.requestSeq]);
 
   const { filters, page, phase, lastData } = state;
@@ -419,7 +449,7 @@ export function CorpusExplorer({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="text-[var(--primary)] font-medium hover:underline cursor-pointer"
+                  className="broadsheet-link font-medium cursor-pointer"
                 >
                   Reset
                 </button>

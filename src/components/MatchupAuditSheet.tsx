@@ -165,26 +165,54 @@ export function MatchupAuditSheet({
     if (state.status !== "loading") return;
     const controller = new AbortController();
 
-    fetch(
-      `/api/pairs/${encodeURIComponent(state.batterId)}/${encodeURIComponent(state.bowlerId)}?era=${encodeURIComponent(state.era)}`,
-      { signal: controller.signal }
-    )
-      .then((res) => {
-        if (!res.ok) throw new Error("Matchup not found");
-        return res.json() as Promise<PairDossierResponse>;
-      })
-      .then((json) => {
-        dispatch({ type: "FETCH_OK", dossier: json });
-      })
-      .catch((err: Error) => {
-        if (err.name === "AbortError") return;
+    let cancelled = false;
+    let retryTimer: number | null = null;
+    let attempts = 0;
+
+    const loadDossier = async () => {
+      try {
+        const res = await fetch(
+          `/api/pairs/${encodeURIComponent(state.batterId)}/${encodeURIComponent(state.bowlerId)}?era=${encodeURIComponent(state.era)}`,
+          { signal: controller.signal }
+        );
+        if (res.status === 503 && attempts < 12) {
+          attempts += 1;
+          retryTimer = window.setTimeout(() => {
+            if (!cancelled) void loadDossier();
+          }, 5000);
+          return;
+        }
+        if (!res.ok) {
+          let detail = "Unable to load match-by-match audit receipt.";
+          try {
+            const errJson = (await res.json()) as { error?: string };
+            if (errJson?.error) detail = errJson.error;
+          } catch {
+            // Keep default message on non-JSON error bodies
+          }
+          throw new Error(detail);
+        }
+        const json = (await res.json()) as PairDossierResponse;
+        if (!cancelled) dispatch({ type: "FETCH_OK", dossier: json });
+      } catch (err) {
+        if ((err as Error).name === "AbortError" || cancelled) return;
         dispatch({
           type: "FETCH_ERR",
-          message: "Unable to load match-by-match audit receipt.",
+          message:
+            err instanceof Error && err.message
+              ? err.message
+              : "Unable to load match-by-match audit receipt.",
         });
-      });
+      }
+    };
 
-    return () => controller.abort();
+    void loadDossier();
+
+    return () => {
+      cancelled = true;
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      controller.abort();
+    };
   }, [loadKey]);
 
   const filteredReceipts = useMemo(() => {
@@ -592,7 +620,7 @@ export function MatchupAuditSheet({
                                     href={scorecardUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-[var(--primary)] hover:underline font-medium"
+                                    className="inline-flex items-center gap-1 broadsheet-link font-medium"
                                   >
                                     #{r.matchId}
                                     <ExternalLink className="h-3 w-3" />

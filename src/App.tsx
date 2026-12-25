@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/src/components/ui/tabs";
 import { FloodlitCover } from "@/src/components/FloodlitCover";
@@ -12,6 +12,7 @@ import { MatchupAuditSheet } from "@/src/components/MatchupAuditSheet";
 import { AuditProofsSheet } from "@/src/components/AuditProofsSheet";
 import { HairlineAccent } from "@/src/components/HairlineAccent";
 import { formatEraLabel } from "@/src/lib/leagueColors";
+import { useTheme } from "@/src/lib/theme";
 import type {
   EraMode,
   OverviewPayload,
@@ -142,6 +143,7 @@ function drawerReducer(_state: DrawerState, action: DrawerAction): DrawerState {
 }
 
 export default function App() {
+  const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<AppTab>(() => readTabFromHash());
   const [era, setEra] = useState<EraMode>("2021-2026");
   const [scope, setScope] = useState<ScopeMode>("cross-national");
@@ -343,7 +345,7 @@ export default function App() {
       <div
         id="live-lab"
         ref={liveLabRef}
-        className="relative z-40 min-h-screen bg-[var(--background)] flex flex-col border-t border-[var(--border)]/80"
+        className="relative z-40 min-h-screen bg-[var(--background)] flex flex-col border-t border-[var(--border)]"
       >
         {/* Strict 3-zone broadsheet masthead + compact sticky mobile tab rail (<=15% mobile height) */}
         <header
@@ -387,7 +389,26 @@ export default function App() {
               </TabsList>
             </Tabs>
 
-            <div className="shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={toggleTheme}
+                aria-label={
+                  theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+                }
+                aria-pressed={theme === "dark"}
+                title={
+                  theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+                }
+                className="px-2.5"
+              >
+                {theme === "dark" ? (
+                  <Sun className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-4 w-4 text-[var(--foreground)]" aria-hidden="true" />
+                )}
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -719,7 +740,7 @@ export default function App() {
               href="https://arabinda07.github.io/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[var(--primary)] hover:underline transition-colors duration-150"
+              className="broadsheet-link-subtle"
             >
               ©&nbsp;2026 Arabinda
             </a>
@@ -727,7 +748,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleReplayIntro}
-                className="text-[var(--primary)] hover:underline font-medium cursor-pointer"
+                className="broadsheet-link font-medium cursor-pointer"
               >
                 Back to top cover
               </button>

@@ -7,13 +7,13 @@
 
 ## 1. Aesthetic Direction & Non-Negotiable Principles
 
-**North Star — "Warm-Paper Editorial Broadsheet"**
+**North Star — "Warm-Paper & Warm-Charcoal Editorial Broadsheet"**
 
-Franchise Circuit opens with a floodlit nocturnal stadium cover that transitions smoothly into a calm, warm-paper editorial workspace. Soft paper ground, elevated card sheets, hairline dividers, rich charcoal ink, and disciplined archival turf-emerald and amber signals let dense ball-by-ball cricket evidence read effortlessly across long analytical sessions.
+Franchise Circuit opens with a floodlit nocturnal stadium cover that transitions across a crisp hairline seam into a warm-paper editorial workspace by default, with an optional Warm Charcoal dark mode toggled from the masthead. Calm archival surfaces, elevated card sheets, hairline dividers, calibrated ink, and disciplined turf-emerald and amber signals let dense ball-by-ball cricket evidence read effortlessly across both light and low-light sessions.
 
 ### Core Rules
-- **One Source of Truth**: Never hardcode raw color literals, shadows, or font-family strings inside components, stylesheets, or this document. Always consume CSS custom properties declared in `design-tokens.css` (or the runtime token resolver for HTML5 Canvas).
-- **Color Allocation Discipline**: Dominant warm-paper ground carries the reading field; subtle stone tracks and crisp white panels structure figures and tables; darkened turf-emerald and paper-safe amber accents are reserved strictly for high-intent actions and meaningful quantitative signals.
+- **One Source of Truth**: Never hardcode raw color literals, shadows, or font-family strings inside components, stylesheets, or this document. Always consume CSS custom properties declared in `design-tokens.css` (both `:root` light defaults and `:root.dark` Warm Charcoal overrides, plus the runtime token resolver for HTML5 Canvas).
+- **Color Allocation Discipline**: Dominant warm-paper (or warm-charcoal in dark mode) ground carries the reading field; subtle stone/graphite tracks and elevated card panels structure figures and tables; turf-emerald and calibrated amber accents are reserved strictly for high-intent actions and meaningful quantitative signals.
 - **Zero Static Pill Clutter**: Never wrap passive metadata (counts, dates, countries, league tags) in rounded pill capsules. Render metadata as clean inline typography separated by commas, spaces, or hairline columns rather than stacked middot chains.
 - **Whitespace Over Nested Boxes**: Avoid placing bordered cards inside bordered cards and prohibit thick left accent stripes. Separate chapters with generous vertical breathing room and single hairline rules.
 - **No Hue-Only State Signaling**: Pair semantic signal colors with explicit text labels, icons, or quantitative values so meaning survives color-vision deficiency.
@@ -41,7 +41,8 @@ Inspect **`design-tokens.css`** for all live values. Use the semantic roles belo
 ### Primary Actions, Borders & Focus
 | Token | Intended Role |
 | :--- | :--- |
-| `--primary` | Archival turf-emerald accent for text highlights, active tab underlines, links, and checkbox accents. |
+| `--primary` | Turf-emerald accent for text highlights, active tab indicator bars, editorial links, and checkbox accents. |
+| `--primary-hover` | Deeper (light) or brighter (dark) emerald ink shift applied on `.broadsheet-link` hover alongside a subtle `--accent` surface tint. |
 | `--primary-fill` / `--primary-fill-hover` | Solid high-contrast emerald fill for primary CTA buttons and active filter buttons. |
 | `--primary-foreground` | Light ink used exclusively on top of `--primary-fill`. |
 | `--ring` | Keyboard `:focus-visible` outline color across every interactive control. |
@@ -66,38 +67,39 @@ Inspect **`design-tokens.css`** for all live values. Use the semantic roles belo
 | `--cover-primary-fill` / `--cover-primary-fill-hover` / `--cover-primary-foreground` | Solid primary button fill and contrasting ink used strictly over the opening cover photo. |
 | `--cover-glass-bg` / `--cover-glass-hover` | Translucent dark control fill over opening stadium photography. |
 | `--cover-glass-border` / `--cover-glass-border-strong` | Hairline glass edge for cover controls and secondary hero buttons. |
-| `--cover-scrim` / `--cover-veil-gradient` | Photographic contrast scrim fading smoothly into the warm-paper workspace below. |
+| `--cover-scrim` / `--cover-veil-gradient` | Full-edge dark photographic contrast scrim and radial text backing keeping light cover typography and glass actions crisp all the way to the bottom edge. |
 | `--overlay-backdrop` | Soft dimmed modal/drawer backdrop scrim behind slide-over sheets. |
 | `--tooltip-bg` | High-contrast paper tooltip surface over scatter canvas. |
 | `--shadow-sheet` / `--shadow-tooltip` | Soft neutral ambient elevation reserved strictly for floating overlays and drawers. |
 
 ### Data Visualization & Hairline Illustration Palettes
 - **Chart Structural & Series Tokens (`--chart-*`)**: Govern paper plot backgrounds, subtle gridlines and axes, text halos, crosshairs, dot strokes, row hovers, and emerald/amber/cobalt/rose series fills and ribbons.
-- **Competition Swatches (`--league-*`)**: Distinct light-paper-safe categorical colors for all eleven franchise leagues plus T20I, ODI, and Test baselines.
-- **Ownership Group Swatches (`--mco-*`)**: Distinct light-paper-safe categorical colors for multi-club franchise ownership groups and independent franchises.
-- **Hairline Figure Tokens (`--hairline-*`)**: Bind `@lucasmarkes/hairline` plates, lit highlights, silhouettes, receding strokes, and line weight directly to semantic paper tokens so empty/loading figures vanish seamlessly into their surface.
-- **SVG vs. Canvas Usage**: SVG charts consume `var(--chart-*)` and `var(--league-*)` directly in attributes. HTML5 Canvas charts resolve the exact same variables through the shared runtime CSS variable reader so Canvas stays synced with `design-tokens.css`.
+- **Competition Swatches (`--league-*`)**: Distinct light-paper and warm-charcoal categorical colors for all eleven franchise leagues plus T20I, ODI, and Test baselines.
+- **Ownership Group Swatches (`--mco-*`)**: Distinct light-paper and warm-charcoal categorical colors for multi-club franchise ownership groups and independent franchises.
+- **Hairline Figure Tokens (`--hairline-*`)**: Bind `@lucasmarkes/hairline` plates, lit highlights, silhouettes, receding strokes, and line weight directly to semantic surface tokens so empty/loading figures vanish seamlessly onto both warm-paper and warm-charcoal backgrounds.
+- **SVG vs. Canvas Usage**: SVG charts consume `var(--chart-*)` and `var(--league-*)` directly in attributes. HTML5 Canvas charts resolve the exact same variables through the shared runtime CSS variable reader and flush cached tokens immediately on theme transitions.
 
 ### Typography, Layout, Radii & Motion
 - **Font Families**: Two-font broadsheet pairing — `--font-display` (condensed editorial headlines, wordmark, and scoreboard figures) and `--font-sans` (explanatory prose, UI controls, and proportional tabular lining figures across tables and charts), with `--font-mono` reserved strictly for code contexts with ligatures disabled.
-- **Helper Classes**: `.broadsheet-tab-title`, `.broadsheet-heading`, `.broadsheet-wordmark`, `.broadsheet-card-title`, `.broadsheet-subhead`, `.broadsheet-kpi-lead`, `.broadsheet-kpi`, `.broadsheet-kpi-drawer`, `.broadsheet-body`, `.broadsheet-input`, `.broadsheet-sm`, `.broadsheet-caption`, `.measure-prose`, `.measure-card`, `.font-display`, `.font-data`, and `.tabular-nums`.
-- **Layout, Radii & Motion**: Shared `--container-max` rail, calibrated `--measure-prose` / `--measure-card` reading caps, `--tracking-caps` all-caps spacing, `--radius` scale, and compositor-only transitions honoring `prefers-reduced-motion` (opacity cross-fades only without spatial travel).
+- **Helper Classes**: `.broadsheet-tab-title`, `.broadsheet-heading`, `.broadsheet-wordmark`, `.broadsheet-card-title`, `.broadsheet-subhead`, `.broadsheet-kpi-lead`, `.broadsheet-kpi`, `.broadsheet-kpi-drawer`, `.broadsheet-cover-lead`, `.broadsheet-body`, `.broadsheet-input`, `.broadsheet-sm`, `.broadsheet-caption`, `.broadsheet-link`, `.broadsheet-link-subtle`, `.measure-prose`, `.measure-card`, `.font-display`, `.font-data`, and `.tabular-nums`.
+- **Layout, Radii & Motion**: Shared `--container-max` rail, calibrated `--measure-prose` / `--measure-card` reading caps, `--tracking-caps` all-caps spacing, subtle dark-mode body tracking compensation, `--radius` scale, and compositor-only transitions honoring `prefers-reduced-motion` (opacity cross-fades only without spatial travel).
 
 ---
 
 ## 3. Component Catalog & Contracts
 
 ### Navigation & Workspace Shell
-- **Floodlit Opening Cover**: Full-viewport photographic cover using dedicated `--cover-*` tokens so copy stays legible over night photography before resolving into the warm-paper workspace below.
-- **Sticky Broadsheet Masthead**: Strict three-zone bar — single-line brand wordmark left, three single-line primary tabs center (with sliding `--primary` bottom indicator, URL hash sync, and roving keyboard navigation), and one outline `Audit & proofs` action right.
+- **Floodlit Opening Cover**: Full-viewport photographic cover using dedicated `--cover-*` tokens with a full-edge dark scrim so light copy and glass actions stay legible all the way to the hairline workspace seam.
+- **Sticky Broadsheet Masthead**: Strict three-zone bar — single-line brand wordmark left, three single-line primary tabs center (with sliding `--primary` bottom indicator, URL hash sync, and roving keyboard navigation), and a compact theme toggle paired with `Audit and proofs` right.
+- **Underline-Free Editorial Links (`.broadsheet-link`, `.broadsheet-link-subtle`)**: All inline text links and text actions omit text underlining and signal interactivity through a color shift (`--primary-hover` / `--primary`), subtle `--accent` background tint on hover, and visible `--ring` focus outline.
 - **Unified Tab Entry & Editorial Headers**: Every primary tab opens at the same vertical rhythm with an asymmetric two-zone header (headline + prose left; workspace Era/Scope controls or cohort context right).
 
 ### Interactive UI Primitives
 - **Button (`default`, `outline`, `ghost`)**: Single-line controls with accessible touch height, `--radius-md`, crisp press feedback via `--ease-out-quint`, and `--ring` focus outline.
 - **Tabs & Segmented Controls (`TabsList` / `TabsTrigger`)**: Supports `underline` navigation tabs and recessed `segmented` tracks (`--secondary` track bordered by `--border` with a sliding `--segment-active` / `--border-active` indicator). Uses `tabs` ARIA semantics for real tabpanels and `radio` semantics for mode/filter switches, with roving focus and full Arrow/Home/End keyboard navigation.
-- **Native Select & Search Inputs**: High-contrast `--input` resting edges, clear-query button inside search inputs, visible labels/ARIA descriptions, and inherited light native menus via `color-scheme: light`.
+- **Native Select & Search Inputs**: High-contrast `--input` resting edges, clear-query button inside search inputs, visible labels/ARIA descriptions, and inherited native menu polarity via `color-scheme`.
 - **Slide-Over Sheets (`Sheet`, `MatchupAuditSheet`, `AuditProofsSheet`)**: Full-height `--card` drawer over soft `--overlay-backdrop` with `--shadow-sheet`, ESC/backdrop dismissal, focus trap and return, and tabbed internal views.
-- **Hairline Empty & Loading Accents (`HairlineAccent`)**: Subordinate interactive isometric figures (`Plot`, `Loupe`, `Sieve`) reserved strictly for overview loading, empty matchup search results, and filtered-empty receipt drawers. Respects `prefers-reduced-motion` and shares a single idle-pausing animation loop.
+- **Hairline Empty & Loading Accents (`HairlineAccent`)**: Subordinate interactive isometric figures (`Plot`, `Loupe`, `Sieve`) synced to the active light or dark theme and reserved strictly for overview loading, empty matchup search results, and filtered-empty receipt drawers. Respects `prefers-reduced-motion` and shares a single idle-pausing animation loop.
 
 ---
 

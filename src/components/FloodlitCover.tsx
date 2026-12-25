@@ -363,7 +363,7 @@ export function FloodlitCover({
               ref={copyRef}
               className="parallax-copy-veil max-w-[520px] pointer-events-auto select-text"
             >
-              <p className="text-[var(--cover-foreground)] text-[var(--text-body)] sm:text-[var(--text-lead)] leading-[var(--leading-body)] font-normal tabular-nums">
+              <p className="broadsheet-cover-lead text-[var(--cover-foreground)] font-normal tabular-nums">
                 Across {matchesCount}&nbsp;Cricsheet matches ({deliveriesM}&nbsp;legal
                 deliveries),{" "}
                 <strong className="font-semibold text-[var(--cover-accent)]">

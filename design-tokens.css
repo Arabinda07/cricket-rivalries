@@ -34,6 +34,7 @@
      2. Primary Action & Focus (Archival Turf Emerald on Paper)
      ------------------------------------------------------------------------ */
   --primary: #0f6a4b;
+  --primary-hover: #0a4d36;
   --primary-fill: #0f6a4b;
   --primary-fill-hover: #0b523a;
   --primary-foreground: #fcfbf9;
@@ -73,17 +74,18 @@
   --cover-glass-border-strong: rgba(244, 242, 238, 0.34);
   --cover-scrim: linear-gradient(
     180deg,
-    rgba(17, 20, 24, 0.38) 0%,
-    rgba(17, 20, 24, 0.14) 40%,
-    rgba(17, 20, 24, 0.62) 78%,
-    rgba(17, 20, 24, 0.88) 92%,
-    #f7f6f3 100%
+    rgba(17, 20, 24, 0.58) 0%,
+    rgba(17, 20, 24, 0.34) 24%,
+    rgba(17, 20, 24, 0.22) 44%,
+    rgba(17, 20, 24, 0.68) 72%,
+    rgba(17, 20, 24, 0.90) 88%,
+    rgba(17, 20, 24, 0.97) 100%
   );
   --cover-veil-gradient: radial-gradient(
-    ellipse at 42% 45%,
-    rgba(17, 20, 24, 0.82) 0%,
-    rgba(17, 20, 24, 0.56) 54%,
-    rgba(17, 20, 24, 0) 80%
+    ellipse closest-side at 50% 50%,
+    rgba(17, 20, 24, 0.84) 0%,
+    rgba(17, 20, 24, 0.52) 52%,
+    rgba(17, 20, 24, 0) 100%
   );
   --tooltip-bg: rgba(252, 251, 249, 0.98);
   --shadow-sheet: 0 20px 48px rgba(34, 33, 30, 0.16);
@@ -238,3 +240,122 @@
   --print-muted: #22211e;
   --print-border: #cccccc;
 }
+
+/* ==========================================================================
+   Warm Charcoal Dark Theme (:root.dark)
+   --------------------------------------------------------------------------
+   Toggled via masthead switch (light warm-paper default). Calibrated for
+   WCAG AA+ (>=4.5:1 text, >=3:1 non-text borders & chart series) with
+   warm archival charcoal grounds and dark-mode optical tracking compensation.
+   ========================================================================== */
+:root.dark {
+  color-scheme: dark;
+
+  /* 1. Surfaces & Ground (Warm Charcoal Editorial Ramp) */
+  --background: #161513;
+  --foreground: #efede8;
+  --card: #1f1d1a;
+  --card-foreground: #efede8;
+  --popover: #24221e;
+  --popover-foreground: #efede8;
+  --secondary: #26231f;
+  --secondary-foreground: #efede8;
+  --surface-hover: #302d28;
+  --segment-active: #35312b;
+  --muted: #26231f;
+  --muted-foreground: #aba59b;
+  --accent: rgba(82, 207, 159, 0.14);
+  --accent-foreground: #74dfb6;
+
+  /* 2. Primary Action & Focus (Luminous Turf Emerald on Charcoal) */
+  --primary: #52cf9f;
+  --primary-hover: #7de0b9;
+  --primary-fill: #14704d;
+  --primary-fill-hover: #18825a;
+  --primary-foreground: #fcfbf9;
+  --ring: #52cf9f;
+  --selection-bg: rgba(82, 207, 159, 0.24);
+
+  /* 3. Borders & Form Edges */
+  --border: #35312b;
+  --border-hover: #6c665d;
+  --border-active: #5a554c;
+  --input: #7c766c;
+
+  /* 4. Semantic Data Signals (Dark-Calibrated AA+ Ink) */
+  --signal-amber: #eba444;
+  --signal-amber-surface: rgba(235, 164, 68, 0.12);
+  --signal-amber-border: rgba(235, 164, 68, 0.34);
+  --signal-rose: #f27488;
+  --signal-cobalt: #6fb2f7;
+
+  /* 5. Overlays & Shadows */
+  --overlay-backdrop: rgba(10, 9, 8, 0.68);
+  --tooltip-bg: rgba(31, 29, 26, 0.98);
+  --shadow-sheet: 0 20px 48px rgba(0, 0, 0, 0.48);
+  --shadow-tooltip: 0 10px 28px rgba(0, 0, 0, 0.42);
+
+  /* 6. Data Visualization & Chart Tokens (Warm Charcoal SVG + Canvas) */
+  --chart-surface: #1f1d1a;
+  --chart-surface-subtle: #26231f;
+  --chart-strip-bg: rgba(38, 35, 31, 0.85);
+  --chart-grid: #312e28;
+  --chart-axis: #9e988e;
+  --chart-ink: #efede8;
+  --chart-muted: #aba59b;
+  --chart-neutral: #9a948a;
+  --chart-emerald: #52cf9f;
+  --chart-emerald-tint: rgba(82, 207, 159, 0.08);
+  --chart-emerald-rail: rgba(82, 207, 159, 0.38);
+  --chart-emerald-bar: #3ec291;
+  --chart-emerald-area: rgba(82, 207, 159, 0.16);
+  --chart-emerald-band: rgba(82, 207, 159, 0.07);
+  --chart-amber: #eba444;
+  --chart-amber-whisker: rgba(235, 164, 68, 0.58);
+  --chart-amber-badge-bg: #2f2619;
+  --chart-cobalt: #6fb2f7;
+  --chart-rose: #f27488;
+  --chart-slate-bar: #8c867c;
+  --chart-slate-track: rgba(171, 165, 155, 0.16);
+  --chart-ci-band: rgba(171, 165, 155, 0.24);
+  --chart-iqr-band: rgba(171, 165, 155, 0.11);
+  --chart-ci-mean: #dedad2;
+  --chart-opponent-rail: #4c4841;
+  --chart-connector-muted: #706b62;
+  --chart-label-halo: rgba(31, 29, 26, 0.94);
+  --chart-crosshair: rgba(239, 237, 232, 0.34);
+  --chart-dot-stroke: #1f1d1a;
+  --chart-dot-stroke-hover: #efede8;
+  --chart-row-hover: rgba(48, 45, 40, 0.88);
+
+  /* 7. Competition Palette Tokens (Warm Charcoal Safe) */
+  --league-ipl: #6fb2f7;
+  --league-cpl: #f47c8e;
+  --league-psl: #52cf9f;
+  --league-bbl: #59c8e3;
+  --league-bpl: #4fd1be;
+  --league-lpl: #9aa0f7;
+  --league-sa20: #eba444;
+  --league-ilt20: #f28b5b;
+  --league-mlc: #b5afa4;
+  --league-hundred: #ba96f7;
+  --league-msl: #9ea6b5;
+  --league-t20i: #dfdcd5;
+  --league-odi: #b8b2a7;
+  --league-test: #9c958a;
+
+  /* 8. Multi-Club Ownership (MCO) Palette Tokens (Warm Charcoal Safe) */
+  --mco-mi: #6fb2f7;
+  --mco-kkr: #ba96f7;
+  --mco-csk: #ecc046;
+  --mco-capitals: #59c8e3;
+  --mco-royals: #ec7fb3;
+  --mco-sun: #f28b5b;
+  --mco-rpsg: #4fd1be;
+  --mco-punjab: #f47c8e;
+  --mco-independent: #a6a096;
+
+  /* 10. Dark-Mode Optical Tracking Compensation */
+  --tracking-body: 0.006em;
+}
+

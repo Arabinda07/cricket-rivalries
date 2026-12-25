@@ -487,31 +487,59 @@ export function SyndicateProofPanel({
     const { pairKey, batterId, bowlerId } = timelineState;
     const controller = new AbortController();
 
-    fetch(
-      `/api/pairs/${encodeURIComponent(batterId)}/${encodeURIComponent(bowlerId)}`,
-      { signal: controller.signal }
-    )
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load timeline");
-        return res.json() as Promise<PairDossierResponse>;
-      })
-      .then((json) => {
+    let cancelled = false;
+    let retryTimer: number | null = null;
+    let attempts = 0;
+
+    const loadTimeline = async () => {
+      try {
+        const res = await fetch(
+          `/api/pairs/${encodeURIComponent(batterId)}/${encodeURIComponent(bowlerId)}`,
+          { signal: controller.signal }
+        );
+        if (res.status === 503 && attempts < 12) {
+          attempts += 1;
+          retryTimer = window.setTimeout(() => {
+            if (!cancelled) void loadTimeline();
+          }, 5000);
+          return;
+        }
+        if (!res.ok) {
+          let detail = "Unable to load match-by-match flip timeline right now.";
+          try {
+            const errJson = (await res.json()) as { error?: string };
+            if (errJson?.error) detail = errJson.error;
+          } catch {
+            // Keep default message on non-JSON error bodies
+          }
+          throw new Error(detail);
+        }
+        const json = (await res.json()) as PairDossierResponse;
         const franchiseOnly = json.receipts
           .filter((r) => r.isFranchise)
           .sort((a, b) => a.date.localeCompare(b.date));
         cacheRef.current.set(pairKey, franchiseOnly);
-        dispatch({ type: "FETCH_OK", pairKey, receipts: franchiseOnly });
-      })
-      .catch((err: Error) => {
-        if (err.name === "AbortError") return;
+        if (!cancelled) dispatch({ type: "FETCH_OK", pairKey, receipts: franchiseOnly });
+      } catch (err) {
+        if ((err as Error).name === "AbortError" || cancelled) return;
         dispatch({
           type: "FETCH_ERR",
           pairKey,
-          message: "Unable to load match-by-match flip timeline right now.",
+          message:
+            err instanceof Error && err.message
+              ? err.message
+              : "Unable to load match-by-match flip timeline right now.",
         });
-      });
+      }
+    };
 
-    return () => controller.abort();
+    void loadTimeline();
+
+    return () => {
+      cancelled = true;
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      controller.abort();
+    };
   }, [loadKey]);
 
   const totalTestedPairs = useMemo(
@@ -739,7 +767,7 @@ export function SyndicateProofPanel({
                               "2008-2026"
                             )
                           }
-                          className="inline-flex items-center gap-1 font-medium text-[var(--primary)] hover:underline cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-1 font-medium broadsheet-link cursor-pointer whitespace-nowrap"
                         >
                           {row.topPairLabel}
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -848,7 +876,7 @@ export function SyndicateProofPanel({
                       "2008-2026"
                     )
                   }
-                  className="inline-flex items-center gap-1 broadsheet-sm font-semibold text-[var(--primary)] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 broadsheet-sm font-semibold broadsheet-link whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Open receipt
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -1184,7 +1212,7 @@ export function SyndicateProofPanel({
                       onClick={() =>
                         dispatch({ type: "TOGGLE_PIN", stintId: inspectedStint.id })
                       }
-                      className="broadsheet-caption text-[var(--primary)] hover:underline cursor-pointer shrink-0"
+                      className="broadsheet-caption broadsheet-link cursor-pointer shrink-0"
                     >
                       Unpin stint
                     </button>

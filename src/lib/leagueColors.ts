@@ -86,6 +86,14 @@ export const CONGLOMERATE_DISPLAY: Record<
 const cssTokenCache = new Map<string, string>();
 
 /**
+ * Clears cached computed CSS custom properties so HTML5 Canvas 2D contexts
+ * pick up fresh values immediately after a light/dark theme transition.
+ */
+export function clearCssTokenCache(): void {
+  cssTokenCache.clear();
+}
+
+/**
  * Resolves a CSS custom property reference (e.g. `var(--chart-emerald)` or `--chart-emerald`)
  * into its live computed value from `design-tokens.css` for HTML5 Canvas 2D contexts.
  */
