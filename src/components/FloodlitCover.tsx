@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, Layers, Search } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowDown, Search } from "lucide-react";
 import stadiumSceneImg from "@/src/assets/images/cover_stadium_scene_1797343841981.jpg";
 import type { OverviewPayload } from "@/src/types/corpus";
 
@@ -63,9 +63,11 @@ export function FloodlitCover({
   onLookupRivalry,
 }: FloodlitCoverProps) {
   const initialQuery = useRef(getInitialQueryParams());
-  const [motionEnabled, setMotionEnabled] = useState(
-    () => !initialQuery.current.forcedReduced
-  );
+  const prefersReduced =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionEnabled = !initialQuery.current.forcedReduced && !prefersReduced;
 
   const spacerRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -343,18 +345,6 @@ export function FloodlitCover({
             decoding="async"
             className="absolute bottom-[-7%] right-[-3%] z-35 h-[66%] w-auto max-w-none object-contain object-right-bottom pointer-events-none"
           />
-        </div>
-
-        <div className="absolute top-5 right-5 sm:top-6 sm:right-8 lg:right-10 z-40">
-          <button
-            type="button"
-            onClick={() => setMotionEnabled((prev) => !prev)}
-            aria-pressed={motionEnabled}
-            className="inline-flex min-h-10 items-center gap-2 px-3.5 py-2 rounded-md bg-[var(--cover-glass-bg)] hover:bg-[var(--cover-glass-hover)] border border-[var(--cover-glass-border)] text-[var(--cover-foreground)] broadsheet-sm font-medium backdrop-blur-xs transition-colors duration-150 cursor-pointer"
-          >
-            <Layers className="h-3.5 w-3.5 text-[var(--cover-accent)]" aria-hidden="true" />
-            <span>2.5D motion: {motionEnabled ? "On" : "Off"}</span>
-          </button>
         </div>
 
         <div className="absolute inset-x-0 bottom-8 sm:bottom-12 z-40 pointer-events-none">
